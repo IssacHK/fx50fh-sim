@@ -16,7 +16,7 @@
    PICTURE the fx-50FH II itself, full size and working; its screen shows menus, prompts and the program being edited
    COLOUR graph-paper ground from the teaching pages, charcoal body, LCD green, pen blue for actions, SHIFT gold and ALPHA rose legends
    TYPE Noto Sans HK 900 for titles, IBM Plex Mono for keys, screen and step counts
-   LAYOUT laptop: dark title band, then the calculator on the left (sticky) with program cards, run log and slots on the right; phone: title, cards, calculator, run log, slots */
+   LAYOUT laptop: dark title band, then the calculator on the left (sticky) with program cards, run log and slots on the right; phone (<720): title and timer, calculator, run log, cards, slots */
 .wide { max-width: 1120px; }
 [hidden] { display: none !important; }
 
@@ -38,9 +38,29 @@
 .top-tool { margin: 10px 0 0; }
 .top-tool a { display: inline-block; color: #1f1606; background: var(--shift); font-weight: 700; font-size: 15px; text-decoration: none; padding: 6px 13px; border-radius: 8px; }
 .top-tool a:hover { background: #f0b752; }
+.tnav > summary { display: none; }
 @media (max-width: 640px) {
   .top-nav { flex-direction: column; width: 100%; gap: 12px; }
   .tn-grp.core, .tn-grp.m2 { flex: none; max-width: none; width: 100%; }
+}
+
+/* phone (< 720px): compact header, calculator first, tutorial links folded into a toggle */
+@media (max-width: 719px) {
+  .top { padding-top: 10px; padding-bottom: 10px; }
+  .top-in { gap: 8px; }
+  .top-in > div:first-child { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .top h1 { font-size: 23px; line-height: 1.2; }
+  .top-sub { display: none; }
+  .top-tool { margin: 0; flex: none; }
+  .top-tool a { font-size: 14px; padding: 6px 11px; }
+  .tnav { width: 100%; }
+  .tnav > summary { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px; cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 700; color: #f2f1ec; }
+  .tnav > summary::-webkit-details-marker { display: none; }
+  .tnav > summary::after { content: "▾"; margin-left: auto; font-size: 13px; }
+  .tnav[open] > summary::after { content: "▴"; }
+  .tnav > summary span { font: 600 12.5px var(--mono); color: #c9ccd2; }
+  .tnav > summary:focus-visible { outline: 3px solid var(--shift); outline-offset: 2px; }
+  .tnav .top-nav { margin-top: 10px; }
 }
 
 /* stage: calculator + panels */
@@ -53,6 +73,9 @@
 @media (min-width: 900px) {
   .stage { grid-template-columns: 392px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "calc shelf" "calc run" "calc slots"; column-gap: 40px; align-items: start; }
   .calc-col { position: sticky; top: 14px; }
+}
+@media (max-width: 719px) {
+  .stage { grid-template-areas: "calc" "run" "shelf" "slots"; gap: 24px; padding-top: 12px; }
 }
 .stage h2 { font-size: clamp(23px, 3vw, 28px); margin: 0 0 6px; }
 .lede2 { color: var(--muted); font-size: 15px; margin: 0 0 14px; }
@@ -195,6 +218,8 @@
       <p class="top-sub">DSE 准用計數機，鍵位同真機一樣。</p>
       <p class="top-tool"><a href="/timer/">⏱ DSE 分段計時器</a></p>
     </div>
+    <details class="tnav" id="tnav" open>
+    <summary>教學頁<span>Core · M2</span></summary>
     <nav class="top-nav" aria-label="程式教學">
       <div class="tn-grp core">
         <span class="lab"><b>Core</b>DSE 數學必修部分</span>
@@ -219,6 +244,7 @@
         </div>
       </div>
     </nav>
+    </details>
   </div>
 </header>
 

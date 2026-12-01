@@ -320,6 +320,13 @@
   }
   const narrow = () => window.innerWidth < 900;
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function () {
+    const d = $('tnav'); if (!d || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 719px)');
+    const sync = () => { d.open = !mq.matches; };
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+  })();
   function showCalc(instant) { if (narrow()) $('calcCol').scrollIntoView({ behavior: instant || reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
 
   // ---------- typing into the screen ----------
