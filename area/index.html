@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>面積比例（交點＋面積）｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II CMPLX 程式：面積比例題用坐標做，計兩條線嘅交點（自動存入 X、Y），再計任何多邊形嘅面積。125 步，逐組入程式、中英對照例題、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .shape { fill: none; stroke: #9aa1ab; stroke-width: 3; opacity: 0.4; stroke-linejoin: round; }
+.hero-art .shade { fill: #e3a63c; opacity: 0.25; }
+.hero-art .hit { fill: #e3a63c; opacity: 0.85; }
+.res-big { font-size: 18px; margin: 8px 0; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+.fig { max-width: 340px; margin: 10px 0; }
+.fig svg { width: 100%; height: auto; display: block; }
+.fig text { font: 600 14px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3.5px; stroke-linejoin: round; }
+.fig text .co { font-size: 11px; font-weight: 500; fill: var(--muted); }
+.fig .axn { font: 500 12px var(--mono); fill: var(--muted); }
+.fig circle { fill: var(--ink); }
+.fig .ln { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.fig .f1 { fill: #e3a63c; opacity: 0.4; }
+.fig .f2 { fill: #5b8def; opacity: 0.28; }
+.fig .axes line, .fig .axes path { stroke: var(--muted); stroke-width: 1; fill: none; }
+.fig .hl-poly { fill: var(--pen); fill-opacity: 0.16; stroke: var(--pen); stroke-width: 3; stroke-linejoin: round; }
+.fig .hl-line { fill: none; stroke: var(--pen); stroke-width: 2.6; stroke-dasharray: 7 4; stroke-linecap: round; }
+.fig circle.hl-dot { fill: var(--pen); }
+.fig circle.hl-ring { fill: none; stroke: var(--pen); stroke-width: 2.5; }
+.fig circle.hl-ring.res { stroke-width: 3.5; }
+.fig-leg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
+.fig-leg .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1px solid var(--muted); }
+.sw.f1 { background: rgba(227, 166, 60, 0.5); }
+.sw.f2 { background: rgba(91, 141, 239, 0.4); }
+.mono { font-family: var(--mono); font-weight: 600; }
+.ex-panel h4.sub { margin: 22px 0 6px; font-size: 16px; }
+.ex-panel h4.sub:first-child { margin-top: 4px; }
+.fig-ctl { display: flex; align-items: center; gap: 12px; max-width: 340px; margin: 4px 0 8px; }
+.fig-ctl .btn { flex: none; min-height: 40px; font-size: 14.5px; }
+.rng { flex: 1; min-width: 0; accent-color: var(--pen); height: 28px; }
+.fig-cap { max-width: 640px; }
+.walk { border: 1.5px solid var(--rule); border-radius: 14px; background: var(--card); padding: 14px; margin: 12px 0; }
+.walk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.walk-no { font: 700 15px var(--mono); color: var(--pen); }
+.walk-run { font-size: 14px; color: var(--muted); }
+.walk-nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.walk-nav .btn { min-height: 40px; font-size: 14.5px; padding: 0 14px; }
+.walk-nav .btn:disabled { opacity: 0.4; cursor: default; }
+.walk-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .walk-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.walk-main { min-width: 0; }
+.walk-lab { margin: 10px 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.walk-lab:first-child { margin-top: 0; }
+.walk-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 21px; min-height: 48px; padding: 4px 0; }
+.walk-keys .kseq { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.walk-keys .then, .walk-keys .kn, .walk-keys .nokeys { font-size: 14px; color: var(--muted); font-family: var(--sans); }
+.walk .ex-device { max-width: 420px; }
+.walk .step-hint { min-height: 3.2em; margin-bottom: 0; }
+.fig-w { margin: 0; }
+.runs { margin: 8px 0 14px; padding-left: 22px; }
+.runs li { margin: 4px 0; }
+.trybox { border: 1.5px solid var(--rule); border-radius: 12px; padding: 14px; margin: 12px 0; background: var(--card); }
+.trybox h3 { margin-top: 0; }
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input, .wide-in { font: 600 17px var(--mono); padding: 9px 8px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; box-sizing: border-box; }
+.cell input { text-align: center; }
+.cell input:focus, .wide-in:focus { border-color: var(--pen); outline: none; }
+.cell input.bad, .wide-in.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.memrow { display: flex; flex-wrap: wrap; gap: 16px; font-family: var(--mono); margin: 8px 0; }
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<polygon class="shade" points="455.4,278.5 490,320 590,320 506.7,260"/>
+<polygon class="shape" points="340,140 340,320 590,320"/>
+<line class="shape" x1="340" y1="140" x2="490" y2="320"/>
+<line class="shape" x1="340" y1="320" x2="506.7" y2="260"/>
+<circle class="hit" cx="455.4" cy="278.5" r="8"/>
+</svg>
+<div class="wrap hero-grid">
+<div class="hero-text">
+<a class="back" href="/">fx-50FH II 模擬器</a>
+<h1>面積比例</h1>
+<p class="hero-sub">交點＋面積，fx-50FH II CMPLX 程式，<span data-total>125</span> 步</p>
+<p class="lede">卷二面積比例題用坐標做：先計兩條線嘅交點，佢會自動存入 X；再沿周邊入頂點，計任何多邊形嘅面積。每個點當一個複數 $x + yi$ 入。</p>
+<p class="hero-actions">
+<a class="btn btn-ink" href="#enter">開始入程式</a>
+<a class="btn btn-ghost" href="#use">睇點用</a>
+<a class="btn btn-ghost" href="/?p=area" data-sim>喺模擬器試</a>
+</p>
+</div>
+<figure class="device hero-device" aria-label="示範：計兩條線嘅交點">
+<div class="lcd" id="heroLcd">
+<div class="lcd-ind"><span data-ind="disp">Disp</span><span data-ind="ri">R⇔I</span></div>
+<div class="lcd-top">Prog 1</div>
+<div class="lcd-bot"></div>
+</div>
+<figcaption id="heroCap">AD 同 BE 嘅交點 F</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+<div class="wrap tabs-inner">
+<a href="#prep">入之前</a>
+<a href="#enter">入程式</a>
+<a href="#use">點用</a>
+<a href="#coords">點擺坐標</a>
+<a href="#examples">例題</a>
+<a href="#why">點解得</a>
+<a href="#try">自己試</a>
+<a href="#trouble">出事點算</a>
+<a href="/">模擬器</a>
+</div>
+</nav>
+
+<main class="wrap">
+
+<section id="prep">
+<h2>入之前</h2>
+<p>卷二 MC 嘅面積比例題，圖入面全部係直線，每一點都可以由題目畀嘅比例、中點、平行或者交點定到位置。咁就可以擺坐標：交點由程式計，面積由程式計，最後用比例乘返已知面積。卷一長題要寫推理（相似三角形、同高三角形面積比等於底比），程式只係用嚟對答案。</p>
+<ol class="steps">
+<li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位。剩餘位數要有 <span data-total>125</span> 或以上。</p></li>
+<li><p><b>揀 CMPLX。</b>問你用咩模式就撳 <kbd class="kc">2</kbd>（CMPLX），咁先用到 $i$、Conjg 同 Abs。</p></li>
+</ol>
+<p class="note">呢個程式 125 步；真機四格共用 680 步，入之前記得睇吓剩餘位數。</p>
+<h3>字母喺邊</h3>
+<p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+<div class="keymap" id="keymap"></div>
+<h3>符號喺邊</h3>
+<div class="scroll"><table class="sym">
+<thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入</td></tr>
+<tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+<tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+<tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+<tr><td>⇒</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>前面唔係 0 先做後面</td></tr>
+<tr><td>Goto</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>跳去 Lbl</td></tr>
+<tr><td>Lbl</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>標記位置</td></tr>
+<tr><td>Conjg(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">,</kbd></td><td>共軛複數，自帶開括號</td></tr>
+<tr><td>Abs(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">)</kbd></td><td>絕對值，自帶開括號</td></tr>
+<tr><td>Ans</td><td><kbd class="kc">Ans</kbd></td><td>上一個答案</td></tr>
+<tr><td>$i$</td><td><kbd class="kc">ENG</kbd></td><td>行程式入點嗰陣用（CMPLX 模式）</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="enter">
+<h2>入程式</h2>
+<p>程式分成 7 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+<div class="progress" aria-live="polite">
+<div class="progress-bar"><span id="progBar"></span></div>
+<p id="progText"></p>
+</div>
+<div class="row-actions">
+<button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+<button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+</div>
+<ol class="lines" id="lines"></ol>
+<details class="listing">
+<summary>睇成個程式（文字版）</summary>
+<pre id="fullListing"></pre>
+</details>
+</section>
+
+<section id="use">
+<h2>點用</h2>
+<p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位。第一個問題 M? 揀模式：</p>
+<div class="scroll"><table class="order">
+<thead><tr><th>M? 入</th><th>模式</th><th>點用</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>交點</td><td>入四個點 $P,\ Q,\ R,\ S$，出直線 $PQ$ 同直線 $RS$ 嘅交點。<b>交點存入 X</b>，上一個交點自動搬去 <b>Y</b>。</td></tr>
+<tr><td>0</td><td>面積</td><td>沿住周邊（順或逆時針）逐個入頂點。每入一個頂點就出一次面積，入完最後一個，嗰下出嘅就係答案，撳 <kbd class="kc">AC</kbd> 結束。唔使再入第一點封口。</td></tr>
+</tbody>
+</table></div>
+<h3>點樣入一個點</h3>
+<div class="scroll"><table class="order">
+<thead><tr><th>點</th><th>入法</th></tr></thead>
+<tbody>
+<tr><td>(10, 1)</td><td><kbd class="kc">1</kbd><kbd class="kc">0</kbd><kbd class="kc">+</kbd><kbd class="kc">ENG</kbd></td></tr>
+<tr><td>(0, 3)</td><td><kbd class="kc">3</kbd><kbd class="kc">ENG</kbd></td></tr>
+<tr><td>(9, 0)</td><td><kbd class="kc">9</kbd></td></tr>
+<tr><td>(10/3, 1)</td><td><kbd class="kc">1</kbd><kbd class="kc">0</kbd><kbd class="kc">a b/c</kbd><kbd class="kc">3</kbd><kbd class="kc">+</kbd><kbd class="kc">ENG</kbd></td></tr>
+<tr><td>交點</td><td><kbd class="kc kc-alpha">ALPHA</kbd><kbd class="kc">)</kbd>（X）或者 <kbd class="kc kc-alpha">ALPHA</kbd><kbd class="kc">,</kbd>（Y）</td></tr>
+</tbody>
+</table></div>
+<p>交點唔使抄低：面積模式問頂點嗰陣，直接撳 ALPHA X 或者 ALPHA Y 就得。</p>
+<h3>標準流程</h3>
+<ol>
+<li>擺坐標（見下面）。</li>
+<li>每個要用嘅交點行一次交點模式。最多兩個交點同時記住（X 係最新，Y 係上一個）。</li>
+<li>面積模式計目標圖形，再計已知面積嗰塊。</li>
+<li>答案 $=$ 已知面積 $\times \dfrac{\text{目標}}{\text{已知}}$。</li>
+</ol>
+<p class="note">交點顯示出嚟係 $x$；角落見到 R⇔I 就撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇 $y$。想睇分數就撳 <kbd class="kc">a b/c</kbd>。</p>
+</section>
+
+<section id="coords">
+<h2>點擺坐標</h2>
+<ul>
+<li><b>可以拉直。</b>平行四邊形當長方形擺，任何三角形當直角三角形擺，梯形當直角梯形擺。拉直唔會改變面積比，所以答案一樣。</li>
+<li><b>唔好拉直嘅情況。</b>題目用到正方形、菱形嘅「邊相等」或者「對角線垂直」，或者畀咗角度，就要用真實坐標；有根號都入得（例如 $\sqrt3$）。</li>
+<li><b>長度揀比例總份數嘅倍數。</b>例如 $BD : DC = 3 : 2$（5 份）同 $AE : EC = 2 : 1$（3 份），$BC$ 揀 15，啲點就全部係整數。</li>
+<li><b>一個角擺喺原點</b>，兩條邊貼住兩條軸，入嘅數最少。</li>
+<li><b>分點：</b>$E$ 喺 $AC$ 上，$AE : EC = m : n$，則 $E = \dfrac{nA + mC}{m + n}$。</li>
+</ul>
+<h3>用唔到嘅題目</h3>
+<ul>
+<li>點嘅位置要靠「某塊面積等於幾多」先定到：擺唔到坐標，要用比例法（同高三角形面積比等於底比、平行線之間同底三角形面積相等）。</li>
+<li>有曲線（圓、扇形、弓形）：程式只計直線多邊形。</li>
+<li>問長度比：交點模式計到坐標，長度要自己計。</li>
+</ul>
+</section>
+
+<section id="examples">
+<h2>例題</h2>
+<p>每題先自己諗吓點擺坐標，再撳「點樣入」：睇圖點樣拉直成坐標圖，再逐步睇要撳邊啲掣、計數機會顯示啲乜。</p>
+<div id="exlist"></div>
+</section>
+
+<section id="why">
+<h2>點解得</h2>
+<p><b>面積：</b>坐標幾何嘅多邊形面積公式（shoelace）係</p>
+<p>$\displaystyle \text{面積} = \tfrac12\left|\,(x_1y_2 - x_2y_1) + (x_2y_3 - x_3y_2) + \cdots + (x_ny_1 - x_1y_n)\,\right|$</p>
+<p>每一項 $x_ky_{k+1} - x_{k+1}y_k$ 剛好係複數 $\overline{z_k}\,z_{k+1}$ 嘅虛部。程式將呢啲複數加埋放入 M；計數機冇 Im( 函數，就用 $S - \overline{S} = 2i \times (\text{虛部})$，所以面積 $= \tfrac14\left|S - \overline{S}\right|$。每入一個新頂點，程式都加埋「由呢點返去第一點」嗰項先出，所以每次出嘅都係已經封口嘅面積。</p>
+<p><b>交點：</b>交點 $= P + t(Q - P)$。要佢喺直線 $RS$ 上，$t$ 要令兩條線嘅方向條件成立，程式用同一個「減共軛」方法計出 $t$，再出交點。兩條線平行嘅話，分母係 0，出 Math ERROR。</p>
+</section>
+
+<section id="try">
+<h2>自己試</h2>
+<p>點可以入 <code>3</code>、<code>−2</code>、<code>1/3</code>、<code>4i</code>、<code>3+2i</code>、<code>10/3−i</code>，或者 <code>X</code>、<code>Y</code>（計過交點先有）。</p>
+<div class="trybox">
+<h3>交點（M? 入 1）</h3>
+<div class="pgrid" id="interGrid">
+<label class="cell"><span class="gh">P</span><input value="3i" inputmode="text" autocomplete="off" spellcheck="false" aria-label="點 P"></label>
+<label class="cell"><span class="gh">Q</span><input value="9" inputmode="text" autocomplete="off" spellcheck="false" aria-label="點 Q"></label>
+<label class="cell"><span class="gh">R</span><input value="0" inputmode="text" autocomplete="off" spellcheck="false" aria-label="點 R"></label>
+<label class="cell"><span class="gh">S</span><input value="10+i" inputmode="text" autocomplete="off" spellcheck="false" aria-label="點 S"></label>
+</div>
+<p class="row-actions"><button class="btn btn-ink" type="button" id="tryInter">計交點</button></p>
+<div id="interOut" aria-live="polite"></div>
+</div>
+<div class="trybox">
+<h3>面積（M? 入 0）</h3>
+<label class="gh" for="areaIn">頂點，用逗號分隔，跟周邊次序</label>
+<input class="wide-in" id="areaIn" value="X, 9, 15, 10+i" inputmode="text" autocomplete="off" spellcheck="false">
+<p class="row-actions"><button class="btn btn-ink" type="button" id="tryArea">計面積</button></p>
+<div id="areaOut" aria-live="polite"></div>
+</div>
+<div class="memrow" id="tryMem"></div>
+<p class="row-actions"><button class="btn btn-ghost" type="button" id="tryClear">清除 X、Y</button></p>
+</section>
+
+<section id="trouble">
+<h2>出事點算</h2>
+<dl class="faq">
+<dt>交點模式出 Math ERROR</dt>
+<dd>兩條線平行，或者同一條線嘅兩個點入咗一樣。</dd>
+<dt>面積唔啱</dt>
+<dd>頂點要跟周邊次序入（順或逆時針都得），唔可以跳來跳去；要睇最後一個頂點入完嗰下出嘅數，中間出嘅唔使理。</dd>
+<dt>交點唔見咗</dt>
+<dd>X、Y 只記最近兩個交點；第三次計交點，最早嗰個就冇咗。一個題目要用三個交點，就要先將其中一個抄低（撳 a b/c 變分數）。</dd>
+<dt>只見到一個數</dt>
+<dd>角落有 R⇔I 就撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇 $y$；冇 R⇔I，$y$ 就係 0。</dd>
+<dt>行程式時出 Syntax ERROR</dt>
+<dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰組。最常見係 Conjg( 同 Abs( 撳錯、⇒ 同 = 撳錯，或者模式唔係 CMPLX。</dd>
+<dt>喺模擬器試行</dt>
+<dd>
+<p>撳下面個掣，程式會放入模擬器，即刻開始行。</p>
+<p><a class="btn btn-ink" href="/?p=area" data-sim>放入模擬器試</a></p>
+</dd>
+</dl>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/" aria-current="page">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+<div class="focus-inner">
+<div class="focus-head">
+<div><p id="focusTitle"></p><small id="focusSub"></small></div>
+<button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+</div>
+<div class="progress-bar small"><span id="focusBar"></span></div>
+<div class="lcd lcd-code" id="focusCode"></div>
+<div class="focus-keys" id="focusKeys"></div>
+<p class="focus-tip" id="focusTip"></p>
+<div class="focus-nav">
+<button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+<button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

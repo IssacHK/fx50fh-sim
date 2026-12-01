@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>點與直線（距離、垂足、鏡像）｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II CMPLX 程式：入一個點同一條直線，出垂直距離、垂足同鏡像。61 步，逐組入程式、例題、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.grow { display: grid; gap: 8px; max-width: 520px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+.order.pl td:first-child { font-family: inherit; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; gap: 8px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<line class="ln" x1="300" y1="320" x2="600" y2="20"/>
+<line class="bis" x1="395" y1="115" x2="505" y2="225"/>
+<circle cx="395" cy="115" r="8"/><circle cx="450" cy="170" r="8"/><circle cx="505" cy="225" r="8"/>
+</svg>
+<div class="wrap hero-grid">
+<div class="hero-text">
+<a class="back" href="/">fx-50FH II 模擬器</a>
+<h1>點與直線</h1>
+<p class="hero-sub">fx-50FH II CMPLX 程式，<span data-total>61</span> 步</p>
+<p class="lede">入一個點 $P(x_0,\ y_0)$ 同一條直線 $ax + by + c = 0$，出 $P$ 到直線嘅垂直距離、垂足，同 $P$ 喺直線上嘅鏡像。點當一個複數 $x + yi$ 入。</p>
+<p class="hero-actions">
+<a class="btn btn-ink" href="#enter">開始入程式</a>
+<a class="btn btn-ghost" href="#use">睇點用</a>
+<a class="btn btn-ghost" href="/?p=ptline" data-sim>喺模擬器試</a>
+</p>
+</div>
+<figure class="device hero-device" aria-label="示範：點同直線嘅距離、垂足、鏡像">
+<div class="lcd" id="heroLcd">
+<div class="lcd-ind"><span data-ind="disp">Disp</span><span data-ind="ri">R⇔I</span></div>
+<div class="lcd-top">Prog 1</div>
+<div class="lcd-bot"></div>
+</div>
+<figcaption id="heroCap">P(6, 1)，直線 x + y − 3 = 0</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+<div class="wrap tabs-inner">
+<a href="#prep">入之前</a>
+<a href="#enter">入程式</a>
+<a href="#use">點用</a>
+<a href="#why">手算同原理</a>
+<a href="#examples">例題</a>
+<a href="#try">自己試</a>
+<a href="#trouble">出事點算</a>
+<a href="/">模擬器</a>
+</div>
+</nav>
+
+<main class="wrap">
+
+<section id="prep">
+<h2>入之前</h2>
+<p>DSE 要寫步驟，呢個程式係<b>對答案</b>用：先手算，再核對。啱用喺：直線同圓相切（圓心到直線嘅距離 $= r$）、最短距離、垂足同鏡像（反射）嘅題目。</p>
+<ol class="steps">
+<li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個未用嘅位。剩餘位數要有 <span data-total>61</span> 或以上。</p></li>
+<li><p><b>揀 CMPLX。</b>問你用咩模式就撳 <kbd class="kc">2</kbd>（CMPLX），咁先用到 $i$、Conjg 同 Abs。</p></li>
+</ol>
+<h3>字母喺邊</h3>
+<p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+<div class="keymap" id="keymap"></div>
+<h3>符號喺邊</h3>
+<div class="scroll"><table class="sym">
+<thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入</td></tr>
+<tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+<tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+<tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+<tr><td>Conjg(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">,</kbd></td><td>共軛複數，自帶開括號</td></tr>
+<tr><td>Abs(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">)</kbd></td><td>絕對值（長度），自帶開括號</td></tr>
+<tr><td>²</td><td><kbd class="kc">x²</kbd></td><td>跟喺字母或者 ) 後面</td></tr>
+<tr><td>−</td><td><kbd class="kc">−</kbd></td><td>程式入面全部都係減號</td></tr>
+<tr><td>$i$</td><td><kbd class="kc">ENG</kbd></td><td>CMPLX 模式用</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="enter">
+<h2>入程式</h2>
+<p>程式分成 6 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+<div class="progress" aria-live="polite">
+<div class="progress-bar"><span id="progBar"></span></div>
+<p id="progText"></p>
+</div>
+<div class="row-actions">
+<button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+<button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+</div>
+<ol class="lines" id="lines"></ol>
+<details class="listing">
+<summary>睇成個程式（文字版）</summary>
+<pre id="fullListing"></pre>
+</details>
+</section>
+
+<section id="use">
+<h2>點用</h2>
+<p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位。四條問題順序入：</p>
+<div class="scroll"><table class="order">
+<thead><tr><th>畫面</th><th>入咩</th></tr></thead>
+<tbody>
+<tr><td>X?</td><td>點 $P(x_0,\ y_0)$，入做 $x_0 + y_0 i$（$i$ 係 <kbd class="kc">ENG</kbd>）</td></tr>
+<tr><td>A? B? C?</td><td>直線 $ax + by + c = 0$ 嘅 $a,\ b,\ c$，普通實數</td></tr>
+<tr class="out"><td>Disp</td><td>距離 $d$（一個數）</td></tr>
+<tr class="out"><td>Disp</td><td>垂足：先出 $x$，角落見到 R⇔I，撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇 $y$</td></tr>
+<tr class="out"><td>完</td><td>鏡像：一樣先出 $x$，再 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇 $y$</td></tr>
+</tbody>
+</table></div>
+<div class="two">
+<div>
+<h3>點 $(x,\ y)$ 點入</h3>
+<div class="scroll"><table class="order pl">
+<thead><tr><th>點</th><th>入法</th></tr></thead>
+<tbody>
+<tr><td>(6, 1)</td><td><kbd class="kc">6</kbd><kbd class="kc">+</kbd><kbd class="kc">ENG</kbd>（$1 \cdot i$ 直接撳 ENG）</td></tr>
+<tr><td>(−1, 4)</td><td><kbd class="kc">(−)</kbd><kbd class="kc">1</kbd><kbd class="kc">+</kbd><kbd class="kc">4</kbd><kbd class="kc">ENG</kbd></td></tr>
+</tbody>
+</table></div>
+</div>
+<div>
+<h3>直線點入</h3>
+<div class="scroll"><table class="order pl">
+<thead><tr><th>直線</th><th>A? B? C?</th></tr></thead>
+<tbody>
+<tr><td>$2x - y + 1 = 0$</td><td>$2,\ -1,\ 1$</td></tr>
+<tr><td>$3x + 4y = 12$</td><td>$3,\ 4,\ -12$</td></tr>
+<tr><td>$x = 3$</td><td>$1,\ 0,\ -3$</td></tr>
+<tr><td>$y = -2$</td><td>$0,\ 1,\ 2$</td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<p class="note">直線一定要先寫成 $ax + by + c = 0$。垂直線、水平線都入得。</p>
+</section>
+
+<section id="why">
+<h2>手算同原理</h2>
+<p>考試要寫嘅步驟係呢個，程式淨係用嚟核對：</p>
+<ol>
+<li>距離 $d = \dfrac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}}$。</li>
+<li>先計 $k = \dfrac{ax_0 + by_0 + c}{a^2 + b^2}$，垂足 $F = (x_0 - ka,\ y_0 - kb)$。</li>
+<li>$F$ 係 $P$ 同鏡像 $P'$ 嘅中點，所以 $P' = 2F - P = (x_0 - 2ka,\ y_0 - 2kb)$。</li>
+<li>另一個寫法：過 $P$ 作垂線（斜率係 $-1 \div$ 直線斜率），同原直線聯立，解出嘅交點就係 $F$。</li>
+</ol>
+<h3>點解程式咁短</h3>
+<p>用 $x + yi$ 一次過記住一個點，亦將直線嘅 $(a,\ b)$ 砌成 $A = a + bi$。咁 $ax_0 + by_0$ 就係 $\dfrac{\overline{A}X + A\overline{X}}{2}$，程式第 3 組計出 $Y = k$，垂足 $= X - YA$，鏡像 $= X - 2YA$，距離 $= |YA|$。即係同上面一樣，只係唔使分開計 $x$ 同 $y$。</p>
+</section>
+
+<section id="examples">
+<h2>例題</h2>
+<p>先自己手算，再撳「點樣入」核對。畫面可以撳 <kbd class="kc kc-exe">EXE</kbd> 一步步行。</p>
+<div id="exlist"></div>
+</section>
+
+<section id="try">
+<h2>自己試</h2>
+<p>入點同直線，整數、小數、分數（<code>1/3</code>）都得，出嘅數同計數機一樣。</p>
+<div id="grid"></div>
+<div class="try-out">
+<div>
+<div class="device">
+<div class="lcd" id="tryLcd">
+<div class="lcd-ind"><span data-ind="disp">Disp</span><span data-ind="ri">R⇔I</span></div>
+<div class="lcd-top"></div>
+<div class="lcd-bot"></div>
+</div>
+<div class="device-keys">
+<button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+<button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+</div>
+</div>
+<p class="note" id="tryHint" aria-live="polite"></p>
+</div>
+<div class="try-result" id="tryResult" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="trouble">
+<h2>出事點算</h2>
+<dl class="faq">
+<dt>出 Math ERROR</dt>
+<dd>$a = b = 0$，咁就唔係一條直線（$a^2 + b^2 = 0$ 唔可以做除數）。檢查 A? B? 係咪入錯。</dd>
+<dt>答案係小數</dt>
+<dd>距離通常有根號，計數機出小數（$2.828427125$）。要準確值（$2\sqrt{2}$）就要手算。</dd>
+<dt>計數機出 $6\times10^{-16}$ 呢類極細數</dt>
+<dd>答案應該係 0 嗰陣，有時會剩低尾數誤差。見到 $\times10^{-12}$ 或者更細，當 0 就得。</dd>
+<dt>點嘅 $y$ 睇唔到</dt>
+<dd>先出 $x$，撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇 $y$（後面有個 $i$），再 <kbd class="kc kc-exe">EXE</kbd> 行落去。</dd>
+<dt>行程式時出 Syntax ERROR</dt>
+<dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置。最常見係括號冇閂好（第 3 組每個 ) 都要撳），或者負號 (−) 同減號 − 撳錯。</dd>
+<dt>喺模擬器試行</dt>
+<dd>
+<p>撳下面個掣，程式會自動放入模擬器，跟住提示入數就得。</p>
+<p><a class="btn btn-ink" href="/?p=ptline" data-sim>放入模擬器試</a></p>
+</dd>
+</dl>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/" aria-current="page">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+<div class="focus-inner">
+<div class="focus-head">
+<div><p id="focusTitle">第 1 / 6 組</p><small id="focusSub"></small></div>
+<button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+</div>
+<div class="progress-bar small"><span id="focusBar"></span></div>
+<div class="lcd lcd-code" id="focusCode"></div>
+<div class="focus-keys" id="focusKeys"></div>
+<p class="focus-tip" id="focusTip"></p>
+<div class="focus-nav">
+<button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+<button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

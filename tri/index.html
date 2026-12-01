@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>三角形四心｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II CMPLX 程式：入三角形三個頂點，出外心、內心、形心、垂心同外接圓半徑。四個版本（69、70、88、42 步，最後一個係由 A、B、內心倒推 C），逐組入程式、中英對照例題、逐粒掣示範、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .ring { fill: none; stroke: #9aa1ab; stroke-width: 3; opacity: 0.4; }
+.hero-art .tri { fill: none; stroke: #e3a63c; stroke-width: 4; opacity: 0.6; stroke-linejoin: round; }
+.hero-art .inc { fill: none; stroke: #9aa1ab; stroke-width: 2; opacity: 0.35; }
+.hero-art .hit { fill: #e3a63c; opacity: 0.85; }
+.grow-lab { margin: 12px 0 6px; font-weight: 700; }
+.grow { display: grid; gap: 8px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 220px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input:focus { border-color: var(--pen); outline: none; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+.order.vers-t td:first-child { font-family: inherit; white-space: normal; }
+.ver-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+#verNote { margin-top: 4px; }
+.ex .ans, .ex-panel, .try-result, .note, main li { overflow-x: auto; overflow-y: hidden; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle class="ring" cx="470" cy="190" r="125"/>
+    <polygon class="tri" points="370,265 570,265 395,90"/>
+    <circle class="inc" cx="435" cy="209" r="56"/>
+    <circle class="hit" cx="470" cy="190" r="7"/><circle class="hit" cx="435" cy="209" r="7"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>三角形四心</h1>
+      <p class="hero-sub">fx-50FH II CMPLX 程式，四個版本</p>
+      <p class="lede">入三角形三個頂點，出外心、內心、形心、垂心同外接圓半徑。每個點當一個複數 $x + yi$ 入，程式先可以咁短。另外有一個版本反過嚟，由兩個頂點同內心倒推第三個頂點。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#use">睇點用</a>
+        <a class="btn btn-ghost" href="/?p=tri-oi" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：直角三角形嘅外心同內心">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span><span data-ind="ri">R⇔I</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption id="heroCap">A(0, 0)，B(6, 0)，C(0, 8)</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#rev">倒推 C</a>
+    <a href="#examples">例題</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <h3>揀版本</h3>
+    <div class="scroll"><table class="order vers-t">
+      <thead><tr><th>版本</th><th>步數</th><th>程式出</th><th>其餘點計</th></tr></thead>
+      <tbody>
+        <tr><td>外心＋內心</td><td>69</td><td>外心 $O$、內心 $I$</td><td>形心、垂心用外心心算（見「點用」）</td></tr>
+        <tr><td>形心＋外心＋半徑＋垂心</td><td>70</td><td>$G$、$O$、$R$、$H$</td><td>冇內心</td></tr>
+        <tr><td>四心全部</td><td>88</td><td>$G$、$O$、$I$、$H$</td><td>要有 88 位先放得落</td></tr>
+        <tr><td>倒推第三個頂點</td><td>42</td><td>入 $A$、$B$、內心 $I$，出 $C$</td><td>方向相反，見「倒推 C」</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">每個版本都係獨立程式，部機要有足夠嘅剩餘位數先入得落（見上表步數）。內心人手計最煩，所以位唔夠嘅話，建議用外心＋內心。</p>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個未用嘅位。剩餘位數要夠上面嘅步數。</p></li>
+      <li><p><b>揀 CMPLX。</b>問你用咩模式就撳 <kbd class="kc">2</kbd>（CMPLX），咁先用到 $i$、Conjg 同 Abs。</p></li>
+    </ol>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>符號喺邊</h3>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入一個點</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+        <tr><td>Conjg(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">,</kbd></td><td>共軛複數，自帶開括號</td></tr>
+        <tr><td>Abs(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">)</kbd></td><td>絕對值（長度），自帶開括號</td></tr>
+        <tr><td>²</td><td><kbd class="kc">x²</kbd></td><td>跟喺字母後面</td></tr>
+        <tr><td>⁻¹</td><td><kbd class="kc">x⁻¹</kbd></td><td>倒數，跟喺字母後面（倒推版本用）</td></tr>
+        <tr><td>tan(</td><td><kbd class="kc">tan</kbd></td><td>自帶開括號（倒推版本用）</td></tr>
+        <tr><td>arg(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">(</kbd></td><td>幅角，自帶開括號（倒推版本用）</td></tr>
+        <tr><td>−</td><td><kbd class="kc">−</kbd></td><td>程式入面全部都係減號</td></tr>
+        <tr><td>$i$</td><td><kbd class="kc">ENG</kbd></td><td>行程式入點嗰陣用（CMPLX 模式）</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <div class="ver-pick" id="verPick" role="group" aria-label="揀版本">
+      <button class="btn btn-ghost" type="button" data-ver="0" aria-pressed="false">外心＋內心</button>
+      <button class="btn btn-ghost" type="button" data-ver="1" aria-pressed="false">形心＋外心＋半徑＋垂心</button>
+      <button class="btn btn-ghost" type="button" data-ver="2" aria-pressed="false">四心全部</button>
+      <button class="btn btn-ghost" type="button" data-ver="3" aria-pressed="false">倒推第三個頂點</button>
+    </div>
+    <p class="note" id="verNote"></p>
+    <p>每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText"></p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位。前三個版本：三條問題 A? B? C? 順序入三個頂點。倒推版本：A? M? X? 順序入 $A$、$B$、$I$（見下面「倒推 C」）。每個點 $(x,\ y)$ 都入做 $x + yi$（$i$ 係 <kbd class="kc">ENG</kbd>）：</p>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>點</th><th>入法</th></tr></thead>
+      <tbody>
+        <tr><td>(3, 2)</td><td><kbd class="kc">3</kbd><kbd class="kc">+</kbd><kbd class="kc">2</kbd><kbd class="kc">ENG</kbd></td></tr>
+        <tr><td>(4, −3)</td><td><kbd class="kc">4</kbd><kbd class="kc">−</kbd><kbd class="kc">3</kbd><kbd class="kc">ENG</kbd></td></tr>
+        <tr><td>(−2, 1)</td><td><kbd class="kc">(−)</kbd><kbd class="kc">2</kbd><kbd class="kc">+</kbd><kbd class="kc">ENG</kbd>（$1 \cdot i$ 直接撳 ENG）</td></tr>
+        <tr><td>(5, 0)</td><td><kbd class="kc">5</kbd></td></tr>
+        <tr><td>(0, 8)</td><td><kbd class="kc">8</kbd><kbd class="kc">ENG</kbd></td></tr>
+      </tbody>
+    </table></div>
+    <h3>出答案</h3>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>畫面</th><th>係咩</th></tr></thead>
+      <tbody id="outTable"></tbody>
+    </table></div>
+    <p>每個心都係一個複數：畫面先出 $x$，角落見到 R⇔I。撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 就睇到 $y$（後面有個 $i$），再撳 <kbd class="kc kc-exe">EXE</kbd> 行落去。</p>
+    <h3>程式冇出嘅心點計</h3>
+    <ul>
+      <li>形心 $G = \left(\dfrac{x_1 + x_2 + x_3}{3},\ \dfrac{y_1 + y_2 + y_3}{3}\right)$</li>
+      <li>垂心 $H = (x_1 + x_2 + x_3 - 2O_x,\ \ y_1 + y_2 + y_3 - 2O_y)$，即係 $H = 3G - 2O$（歐拉線）。</li>
+      <li>外接圓半徑 $R$ = 任何一個頂點去外心嘅距離。</li>
+    </ul>
+  </section>
+
+  <section id="rev">
+    <h2>倒推 C</h2>
+    <p>已知三角形兩個頂點 $A$、$B$ 同內心 $I$，求第三個頂點 $C$。喺「入程式」揀「倒推第三個頂點」（CMPLX，42 步）。</p>
+    <h3>點用</h3>
+    <ol>
+      <li>三條問題 A? M? X? 順序入 $A$、$B$、$I$（$B$ 存入咗 M，$I$ 存入咗 X），每個點 $(x,\ y)$ 入做 $x + yi$。</li>
+      <li>畫面出 $C$：先出 $x$，角落見到 R⇔I，撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇 $y$。</li>
+      <li>例：$A(0,\ 0)$、$B(14,\ 0)$、$I(6,\ 4)$ 出 $5 + 12i$，即 $C(5,\ 12)$。</li>
+    </ol>
+    <h3>點解得</h3>
+    <p>設 $A$、$B$、$I$ 係複數，令 $p = I - A$、$q = I - B$、$d = B - A$，$\theta = \angle AIB$。程式計：$C = I + \dfrac{i\,p\,q}{d}\tan\theta$，其中 $\theta = \arg\dfrac{q}{p}$。</p>
+    <ol class="rules">
+      <li><b>$IC$ 嘅長度。</b>設 $\angle A = 2a$、$\angle B = 2b$、$\angle C = 2c$（$a + b + c = 90^\circ$），內切圓半徑 $r$。$IA = \dfrac{r}{\sin a}$、$IB = \dfrac{r}{\sin b}$、$IC = \dfrac{r}{\sin c}$。內切圓切點將 $AB$ 分成兩段，所以 $AB = r(\cot a + \cot b) = \dfrac{r\sin(a + b)}{\sin a \sin b} = \dfrac{r\cos c}{\sin a \sin b}$。於是 $\dfrac{IA \cdot IB}{AB} = \dfrac{r}{\cos c}$，$IC = \dfrac{r}{\sin c} = \dfrac{IA \cdot IB}{AB}\cot c$。</li>
+      <li>$\angle AIB = 180^\circ - a - b = 90^\circ + c$，所以 $\tan\theta = -\cot c$，$|\tan\theta| = \cot c$。而 $|p| = IA$、$|q| = IB$、$|d| = AB$，所以 $\left|\dfrac{i\,p\,q}{d}\tan\theta\right| = IC$，長度啱。</li>
+      <li><b>方向。</b>設 $A \to B$ 嘅方向角係 $\alpha$，$C$ 喺 $AB$ 嘅左手邊。$AI$ 嘅方向角係 $\alpha + a$，$BI$ 嘅方向角係 $\alpha + 180^\circ - b$，所以 $\arg\dfrac{p\,q}{d} = \alpha + a - b + 180^\circ$。$CA$、$CB$ 嘅方向角係 $\alpha + 2a + 180^\circ$ 同 $\alpha - 2b + 360^\circ$，$CI$ 平分夾角，所以 $CI$ 嘅方向角係 $\alpha + a - b + 270^\circ$，即係 $IC$ 嘅方向角係 $\alpha + a - b + 90^\circ$。</li>
+      <li>$i\,\dfrac{p\,q}{d}$ 嘅方向角係 $\alpha + a - b + 270^\circ$，同 $IC$ 差 $180^\circ$；$\tan\theta < 0$（因為 $\theta > 90^\circ$）剛好將方向反轉。所以 $C - I = \dfrac{i\,p\,q}{d}\tan\theta$。$C$ 喺 $AB$ 右手邊嘅情況，畫鏡像一樣得到同一條式（鏡像令 $i$ 同 $\tan\theta$ 都變號）。</li>
+    </ol>
+    <p>程式嘅對應：$Y = A - B = -d$、$D = I - A = p$、$B$ 改存 $I - B = q$，最後一句 $X - iDBY^{-1}\tan(\arg(B \div D))$ 就係 $I + \dfrac{i\,p\,q}{d}\tan\theta$。</p>
+    <p class="note">$I$ 一定要係真正嘅內心：喺以 $AB$ 為直徑嘅圓入面（因為 $\angle AIB = 90^\circ + c > 90^\circ$），而且唔喺 $AB$ 上面。$A$、$B$ 重複，$I$ 同 $A$ 或 $B$ 重複，或者 $I$ 剛好喺圓上（$\tan 90^\circ$ 冇定義），計數機都會出 Math ERROR。</p>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>例題跟住上面揀咗嘅版本行。每題先自己諗吓點入，再撳「點樣入」睇逐粒掣嘅示範：左邊係你撳嘅掣，右邊係畫面顯示。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>入三個點嘅坐標，可以入整數、小數或者分數（例如 <code>1/3</code>）。前三個版本會列晒四心同半徑，同埋邊啲係程式出、邊啲要自己計；倒推版本入 $A$、$B$、$I$，出 $C$ 同驗算。</p>
+    <div id="grid"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span><span data-ind="ri">R⇔I</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>出 Math ERROR</dt>
+      <dd>三點喺同一條直線上，或者有兩點重複，砌唔成三角形。檢查吓有冇入錯點，尤其係 $i$ 有冇撳漏。</dd>
+      <dt>只見到 $x$，冇 $y$</dt>
+      <dd>撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd>（Re⇔Im）就會轉做 $y$。程式停低（Disp）嗰陣都撳得。</dd>
+      <dt>倒推版本：驗算內心同我入嘅 $I$ 唔同</dt>
+      <dd>你入嘅 $I$ 唔可能係以 $A$、$B$ 做兩個頂點嘅三角形嘅內心（見「倒推 C」最後嗰段條件），程式照出一個 $C$，但係冇意義。檢查吓 $I$ 係咪入咗錯。</dd>
+      <dt>計數機出 $2\times10^{-15}$ 呢類極細數</dt>
+      <dd>計數機內部只計 15 位，答案應該係 0 嗰陣，有時會剩低一啲尾數誤差。見到 $\times10^{-12}$ 或者更細，當 0 就得。網頁嘅「自己試」已經直接顯示 0。</dd>
+      <dt>答案係小數</dt>
+      <dd>內心多數有開方，一定係小數。外心、形心、垂心如果係分數，例如 $2.875$，自己化返做 $\tfrac{23}{8}$。</dd>
+      <dt>考試真係用得着？</dt>
+      <dd>題目好多時有未知數（例如頂點有 $k$），程式計唔到。數字題就可以用嚟直接出答案、做 MC 或者對數。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰組睇吓邊個鍵撳錯。最常見係 Conjg( 同 Abs( 撳錯，或者模式唔係 CMPLX。</dd>
+      <dt>喺模擬器試行</dt>
+      <dd>
+        <p>撳下面個掣，而家揀咗嘅版本會自動放入呢個網站嘅模擬器，即刻開始行，跟住計數機畫面下面嘅提示入數就得。</p>
+        <p><a class="btn btn-ink" href="/?p=tri-oi" data-sim>放入模擬器試</a></p>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/" aria-current="page">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-inner">
+    <div class="focus-head">
+      <div><p id="focusTitle"></p><small id="focusSub"></small></div>
+      <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+    </div>
+    <div class="progress-bar small"><span id="focusBar"></span></div>
+    <div class="lcd lcd-code" id="focusCode"></div>
+    <div class="focus-keys" id="focusKeys"></div>
+    <p class="focus-tip" id="focusTip"></p>
+    <div class="focus-nav">
+      <button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+      <button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

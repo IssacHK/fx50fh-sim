@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>消元、行列式＋向量積｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II 兩個程式：三元一次方程組消元（99 步），同行列式＋向量積（81 步）。逐組入程式、1000 參數技巧、解碼器、中英對照例題同逐粒掣示範。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .cell { fill: none; stroke: #9aa1ab; stroke-width: 1.5; opacity: 0.35; }
+.hero-art .zero { fill: #e3a63c; opacity: 0.5; font: 700 26px "IBM Plex Mono", monospace; }
+.seg { display: inline-flex; border: 1.5px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.seg button { font: 600 14px var(--mono); padding: 8px 12px; border: 0; background: transparent; color: var(--muted); cursor: pointer; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--pen); color: var(--pen-ink); }
+.dec-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.dec-row input { flex: 1 1 220px; font: 600 18px var(--mono); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); }
+.dec-row input:focus { border-color: var(--pen); outline: none; }
+.dec-out { background: var(--card); border: 1.5px solid var(--rule); border-radius: 12px; padding: 14px 16px 6px; font-size: 17px; }
+.dec-full { font-size: 20px; color: var(--pen); border-top: 1px dashed var(--rule); padding-top: 8px; }
+.fills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fills button { font: 600 14px var(--mono); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
+.grid { display: grid; gap: 8px; margin: 10px 0; max-width: 460px; }
+.grid-det { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-elim { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid input { font: 600 17px var(--mono); padding: 9px 8px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.grid input:focus { border-color: var(--pen); outline: none; }
+.grid input:disabled { background: var(--pen-soft); color: var(--muted); }
+.grid input.bad { border-color: var(--err); }
+.grid-elim input[data-c="3"] { border-left: 3px solid var(--muted); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.num { font-family: var(--mono); white-space: nowrap; }
+.mat { border-collapse: separate; border-spacing: 0; width: auto; margin: 12px 0 16px; font-size: 15px; }
+.mat td { border: 0; padding: 8px 12px; text-align: center; font-family: var(--mono); }
+.mat td.out { background: var(--pen-soft); color: var(--pen); font-family: var(--sans); font-weight: 700; border-radius: 8px; }
+.mat td.bar { border-left: 2px solid var(--muted); }
+.mat tr td:first-child { border-left: 2px solid var(--ink); }
+.mat tr td:last-child { border-right: 2px solid var(--ink); }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; }
+.order.keytbl td:first-child { font-family: inherit; font-weight: 400; }
+.order.keytbl td { vertical-align: middle; }
+.order.plain td:first-child { font-family: inherit; font-weight: 600; white-space: nowrap; }
+.ver-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+#progNote { margin-top: 4px; }
+.mat td.mid { background: var(--paper); color: var(--ink); font-family: var(--sans); border-radius: 8px; }
+.rules { counter-reset: r; list-style: none; padding: 0; margin: 10px 0; }
+.rules li { counter-increment: r; position: relative; padding-left: 36px; margin-bottom: 10px; }
+.rules li::before { content: counter(r); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--pen); color: var(--pen-ink); font: 700 14px/26px var(--mono); text-align: center; }
+.ex .ans, .ex-panel, .try-result, .note, main li { overflow-x: auto; overflow-y: hidden; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g transform="translate(330 70)">
+      <rect class="cell" x="0" y="0" width="60" height="60"/><rect class="cell" x="70" y="0" width="60" height="60"/><rect class="cell" x="140" y="0" width="60" height="60"/><rect class="cell" x="210" y="0" width="60" height="60"/>
+      <text class="zero" text-anchor="middle" x="30" y="122">0</text><rect class="cell" x="70" y="85" width="60" height="60"/><rect class="cell" x="140" y="85" width="60" height="60"/><rect class="cell" x="210" y="85" width="60" height="60"/>
+      <text class="zero" text-anchor="middle" x="30" y="207">0</text><text class="zero" text-anchor="middle" x="100" y="207">0</text><rect class="cell" x="140" y="170" width="60" height="60"/><rect class="cell" x="210" y="170" width="60" height="60"/>
+    </g>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>消元、行列式＋向量積</h1>
+      <p class="hero-sub">fx-50FH II 兩個程式：消元（<span data-pt="elim">99</span> 步）、行列式＋向量積（<span data-pt="det">81</span> 步）</p>
+      <p class="lede">消元：將三元一次方程組消元到最底行。行列式＋向量積：入兩行得向量積 $\mathbf a \times \mathbf b$，再入第三行得 3×3 行列式。題目有參數 $k$，就用 $k = 1000$ 代入，再用解碼器還原成多項式。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#decoder">用解碼器</a>
+        <a class="btn btn-ghost" href="/?p=elim" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：向量積同行列式">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption id="heroCap">a = (1, 2, 3)，b = (4, 5, 6)</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#trick">1000 技</a>
+    <a href="#decoder">解碼器</a>
+    <a href="#examples">例題</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <h3>兩個程式</h3>
+    <div class="scroll"><table class="order plain">
+      <thead><tr><th>程式</th><th>模式</th><th>步數</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>消元</td><td>CMPLX（見下）</td><td><span data-pt="elim">99</span></td><td>三元一次方程組消元到最底行；第 1 條方程 $x$ 係數要係 1</td></tr>
+        <tr><td>行列式＋向量積</td><td>COMP</td><td><span data-pt="det">81</span></td><td>入兩行出 $\mathbf a \times \mathbf b$，入第三行出 3×3 行列式（$\mathbf c \cdot (\mathbf a \times \mathbf b)$）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">消元全部係實數嘅話，COMP 同 CMPLX 都出一樣嘅數；想用 1000 技加 $i$ 帶第二個參數就要 CMPLX。兩個程式各自獨立，揀要用嗰個入就得。</p>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT。</p></li>
+      <li><p><b>揀一個空位。</b>撳 <kbd class="kc">1</kbd> 至 <kbd class="kc">4</kbd> 揀未用嘅位，剩餘位數要夠步數（消元 <span data-pt="elim">99</span>，行列式＋向量積 <span data-pt="det">81</span>）。</p></li>
+      <li><p><b>揀模式。</b>問你用咩模式：消元撳 <kbd class="kc">2</kbd>（CMPLX），行列式＋向量積撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
+    </ol>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>程式符號喺邊</h3>
+    <p>入程式時撳 <kbd class="kc kc-prog">Prog</kbd> 會彈出符號選單，用 <kbd class="kc">▶</kbd> 揭頁：</p>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入數字</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+        <tr><td>⇒</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>條件成立先做後面嗰一句</td></tr>
+        <tr><td>=</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>比較係咪相等</td></tr>
+        <tr><td>Goto</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>跳去某個 Lbl</td></tr>
+        <tr><td>Lbl</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>標記一個位置</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <div class="ver-pick" id="progPick" role="group" aria-label="揀程式">
+      <button class="btn btn-ghost" type="button" data-prog="0" aria-pressed="false">消元</button>
+      <button class="btn btn-ghost" type="button" data-prog="1" aria-pressed="false">行列式＋向量積</button>
+    </div>
+    <p class="note" id="progNote"></p>
+    <p>每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText"></p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位，跟住畫面上嘅 A? B? 逐個入數。</p>
+    <h3>消元</h3>
+    <p>第 1 條方程 $x$ 嘅係數一定要係 1（唔係就調位，揀 $x$ 係數係 1 嗰條做第 1 條）。輸入同輸出嘅次序如下，一共 11 個輸入、8 個輸出：</p>
+    <div class="scroll"><table class="order plain">
+      <thead><tr><th>次序</th><th>你入</th><th>畫面出</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>第 1 條嘅 $y$ 係數、$z$ 係數、右邊（3 個數）</td><td>—</td></tr>
+        <tr><td>2</td><td>第 2 條嘅 $x$ 係數、$y$ 係數</td><td>(1) 第 2 行新 $y$ 係數</td></tr>
+        <tr><td>3</td><td>第 2 條嘅 $z$ 係數</td><td>(2) 第 2 行新 $z$ 係數</td></tr>
+        <tr><td>4</td><td>第 2 條嘅右邊</td><td>(3) 第 2 行新右邊</td></tr>
+        <tr><td>5</td><td>第 3 條嘅 $x$ 係數</td><td>—</td></tr>
+        <tr><td>6</td><td>第 3 條嘅 $y$ 係數</td><td>(4) 第 3 行新 $y$ 係數</td></tr>
+        <tr><td>7</td><td>第 3 條嘅 $z$ 係數</td><td>(5) 第 3 行新 $z$ 係數；撳 EXE 即出 (6) <b>最底行 $z$ 係數</b></td></tr>
+        <tr><td>8</td><td>第 3 條嘅右邊</td><td>(7) 第 3 行新右邊；撳 EXE 即出 (8) <b>最底行右邊</b>（程式完）</td></tr>
+      </tbody>
+    </table></div>
+    <p>第 2、3 行嘅 $x$ 係數用嚟消去 $x$：第 2 行減 $a_2 \times$ 第 1 行，第 3 行減 $a_3 \times$ 第 1 行。最底行再用第 2、3 行消去 $y$：最底行 $=$ （第 2 行新 $y$）$\times$（第 3 行）$-$（第 3 行新 $y$）$\times$（第 2 行）。咁就得到下面呢個三角形，藍色格係畫面會出嘅數，括號數字係出數嘅次序：</p>
+    <div class="scroll"><table class="mat">
+      <tr><td>1</td><td>$b_1$</td><td>$c_1$</td><td class="bar">$d_1$</td></tr>
+      <tr><td>0</td><td class="out">(1)</td><td class="out">(2)</td><td class="bar out">(3)</td></tr>
+      <tr><td>0</td><td class="out">(4)</td><td class="out">(5)</td><td class="bar out">(7)</td></tr>
+      <tr><td>0</td><td>0</td><td class="out">(6)</td><td class="bar out">(8)</td></tr>
+    </table></div>
+    <p>第 2 行同第 3 行係消去 $x$ 之後嘅方程，最底行係再消去 $y$ 之後嘅方程：$(6)\,z = (8)$。(6) 唔係 0 就有唯一解；(6) 係 0 但 (8) 唔係 0 就無解；(6) 同 (8) 都係 0 就通常係無窮多解。例外：如果第 2、3 行嘅 $y$ 係數（(1) 同 (4)）都係 0，最底行一定係 $0 = 0$，咩都證明唔到，要自己睇返第 2、3 行：兩行都係 $(z\ \text{係數})\,z = \text{右邊}$，計出嚟同一個 $z$（或者兩行都係 $0 = 0$）先係無窮多解，唔同就無解。有唯一解嘅話，由 $z = (8) \div (6)$ 開始，代返第 2 行得 $y$，再代入第 1 行得 $x$。</p>
+    <h3>行列式＋向量積</h3>
+    <p>三行 $\mathbf a = (a_1, a_2, a_3)$、$\mathbf b = (b_1, b_2, b_3)$、$\mathbf c = (c_1, c_2, c_3)$，一個數一個數入：</p>
+    <ol>
+      <li>入 $a_1, a_2, a_3, b_1, b_2, b_3$（6 個數）。入完最後一個，畫面連出 3 個數，每次撳 <kbd class="kc kc-exe">EXE</kbd> 出下一個，就係向量積 $\mathbf a \times \mathbf b = (a_2 b_3 - a_3 b_2,\ a_3 b_1 - a_1 b_3,\ a_1 b_2 - a_2 b_1)$。</li>
+      <li><b>只想要向量積</b>：出完第 3 個分量，撳 <kbd class="kc">AC</kbd> 離開就得。</li>
+      <li>想要行列式：撳 <kbd class="kc kc-exe">EXE</kbd>，再入 $c_1, c_2, c_3$，每個入完撳 EXE。最後出 $\det = \mathbf c \cdot (\mathbf a \times \mathbf b)$，即係以 $\mathbf a, \mathbf b, \mathbf c$ 做三行嘅 3×3 行列式（又叫 scalar triple product）。</li>
+    </ol>
+    <p>例：$\mathbf a = (1, 2, 3)$、$\mathbf b = (4, 5, 6)$ 出 $-3,\ 6,\ -3$；第三行 $(7, 8, 10)$ 出 $-3$。另一個例：三行 $(2, 1, 3)$、$(0, -1, 4)$、$(1, 2, 0)$，行列式 $= -9$。</p>
+    <p>用嚟做咩：</p>
+    <ul>
+      <li>三角形（或者平行四邊形）面積：$\tfrac12 |\mathbf a \times \mathbf b|$（三個分量平方和開方，要自己計）。</li>
+      <li>法向量：$\mathbf a \times \mathbf b$ 同 $\mathbf a$、$\mathbf b$ 都垂直，可以做平面嘅法向量。</li>
+      <li>體積：平行六面體 $= |\det|$，四面體 $= \tfrac16 |\det|$。</li>
+      <li>矩陣行列式、有冇唯一解（$\det \neq 0$）。</li>
+    </ul>
+  </section>
+
+  <section id="trick">
+    <h2>1000 技</h2>
+    <p>兩個程式都用得。題目有參數 $k$，計數機計唔到符號，但可以將 $k$ 換做 1000。計出嚟嘅數，每 3 位就係一個係數：</p>
+    <p class="note">$1000994 = 1 \times 1000^2 + 1 \times 1000 - 6$，即係 $k^2 + k - 6$。</p>
+    <p>口訣：由右邊起 3 位一組；一組大過 500 就減 1000 當負數，左邊嗰組加 1。下面個解碼器會幫你自動做。</p>
+    <h3>幾時用 1000，幾時用 i</h3>
+    <ol class="rules">
+      <li>參數喺係數入面，會乘出 $k^2$、$k^3$：用 1000。</li>
+      <li>參數成個方程組只出現一次（只喺一個輸入入面），例如淨係喺右邊常數。出現兩次或以上就唔好用 $i$，因為 $i^2 = -1$ 會混入實部，解碼會錯。做法：用 $i$（只有消元可以，要 CMPLX 模式，撳 <kbd class="kc">ENG</kbd>；行列式＋向量積係 COMP，淨係用 1000），計出嚟虛部就係呢個參數嘅係數。</li>
+      <li>兩個參數一齊有：會出次方嗰個用 1000，一次嗰個用 $i$。</li>
+    </ol>
+    <p class="note">限制：計出嚟（解碼之後）每個係數要喺 −499 至 500 之間，唔係淨係你入嘅數。計數機答案只顯示 10 位數，所以最高只去到 $k^3$，而且 $k^3$ 嘅係數要喺大約 $-9$ 至 $9$ 之間；$k^4$ 已經去到 $10^{12}$，一定解唔到。</p>
+  </section>
+
+  <section id="decoder">
+    <h2>解碼器</h2>
+    <p>入計數機出嗰個數（有虛部就連 $i$ 一齊入），即刻變返多項式。</p>
+    <div class="dec-row">
+      <input id="decIn" inputmode="text" autocomplete="off" spellcheck="false" placeholder="例如 1000994" aria-label="計數機出嘅數">
+      <span class="seg" role="group" aria-label="代入嘅數"><button type="button" data-base="100" aria-pressed="false">100</button><button type="button" data-base="1000" aria-pressed="true">1000</button><button type="button" data-base="10000" aria-pressed="false">10000</button></span>
+      <span class="seg" role="group" aria-label="參數符號"><button type="button" data-sym="k" aria-pressed="true">k</button><button type="button" data-sym="a" aria-pressed="false">a</button></span>
+    </div>
+    <div class="dec-out" id="decOut" aria-live="polite"></div>
+    <div class="fills"><span class="note">試吓：</span><button type="button" data-fill="1000994">1000994</button><button type="button" data-fill="1996">1996</button><button type="button" data-fill="−1010+1002i">−1010+1002i</button><button type="button" data-fill="2004997">2004997</button></div>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>每題先自己諗吓點入，再撳「點樣入」睇逐粒掣嘅示範：左邊係你撳嘅掣，右邊係畫面顯示。有參數嘅會順便解碼。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>每格可以入數字、$k$ 同 $b$，例如 <code>2k+1</code>、<code>k^2</code>、<code>3b</code>。網頁會用 $k = 1000$、$b = i$ 計，再幫你解碼。</p>
+    <div class="try-mode" role="radiogroup" aria-label="模式">
+      <label><input type="radio" name="tmode" value="det"> 行列式＋向量積</label>
+      <label><input type="radio" name="tmode" value="elim" checked> 消元</label>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>第 1 條方程 x 係數唔係 1</dt>
+      <dd>調位，揀 $x$ 係數係 1 嗰條做第 1 條。三條都唔係 1，就先將其中一條除咗佢，或者將 $x$ 同 $y$ 對調。有參數要用解碼器嘅話，除咗會出分數，解碼器就唔用得，咁就揀對調。</dd>
+      <dt>點睇複數答案</dt>
+      <dd>答案有虛部嗰陣，計數機先顯示實部，右上角會見到 R⇔I。撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 就睇到虛部。</dd>
+      <dt>解碼器解唔到</dt>
+      <dd>個數唔係整數（例如有除數），或者計出嚟嘅係數（唔係你入嘅數）超出 −499 至 500，又或者答案超過 10 位數。可以試吓 10000 代替 1000，但係位數會更快超過 10 位。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰組睇吓邊個鍵撳錯。</dd>
+      <dt>行列式＋向量積入咗第 1、2 行之後出咗三個數，點算</dt>
+      <dd>呢三個數係向量積 $\mathbf a \times \mathbf b$。要行列式就撳 EXE 行落去入第 3 行；只要向量積就撳 <kbd class="kc">AC</kbd>。三行嘅次序同正負號有關：對調任何兩行，行列式變號。</dd>
+      <dt>喺模擬器試行</dt>
+      <dd>
+        <p>撳下面個掣，而家揀咗嘅程式（喺「入程式」揀）會自動放入呢個網站嘅模擬器，即刻開始行，跟住計數機畫面下面嘅提示入數就得。</p>
+        <p><a class="btn btn-ink" href="/?p=elim" data-sim>放入模擬器試</a></p>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/" aria-current="page">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-inner">
+    <div class="focus-head">
+      <div><p id="focusTitle"></p><small id="focusSub"></small></div>
+      <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+    </div>
+    <div class="progress-bar small"><span id="focusBar"></span></div>
+    <div class="lcd lcd-code" id="focusCode"></div>
+    <div class="focus-keys" id="focusKeys"></div>
+    <p class="focus-tip" id="focusTip"></p>
+    <div class="focus-nav">
+      <button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+      <button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

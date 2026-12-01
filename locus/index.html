@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>軌跡 Program 教學｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II 軌跡程式（155 步）：逐組入程式、中英對照例題、模擬器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f5f6f2;
+  --grid: rgba(40, 80, 120, 0.075);
+  --card: #ffffff;
+  --ink: #1b1f24;
+  --muted: #5b636d;
+  --rule: #d8dcd5;
+  --pen: #2340a0;
+  --pen-ink: #ffffff;
+  --pen-soft: rgba(35, 64, 160, 0.08);
+  --body: #2b2f35;
+  --body-edge: #1d2025;
+  --key: #474d57;
+  --key-ink: #f2f1ec;
+  --key-light: #dcdcd4;
+  --key-light-ink: #1f2229;
+  --shift: #e3a63c;
+  --alpha: #d9506a;
+  --lcd: #bcc7ab;
+  --lcd-ink: #1c2517;
+  --err: #b3261e;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --sans: "Noto Sans HK", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14171b; --grid: rgba(150, 185, 220, 0.06); --card: #1b1f25; --ink: #e7e9e4;
+    --muted: #9ba4ae; --rule: #2c3138; --pen: #8eaaff; --pen-ink: #0f1523;
+    --pen-soft: rgba(142, 170, 255, 0.1); --body: #2a2e35; --body-edge: #3a3f48; --err: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14171b; --grid: rgba(150, 185, 220, 0.06); --card: #1b1f25; --ink: #e7e9e4;
+  --muted: #9ba4ae; --rule: #2c3138; --pen: #8eaaff; --pen-ink: #0f1523;
+  --pen-soft: rgba(142, 170, 255, 0.1); --body: #2a2e35; --body-edge: #3a3f48; --err: #ff8a80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 400 16px/1.75 var(--sans);
+}
+.wrap { max-width: 840px; margin: 0 auto; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--paper); z-index: 21; }
+.scroll { overflow-x: auto; }
+math { font-size: 1.06em; }
+p { margin: 0 0 0.9em; }
+b { font-weight: 700; }
+a { color: var(--pen); }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--pen-soft); padding: 0.05em 0.35em; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; border-radius: 6px; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; padding: 44px 0 40px; background: var(--body); color: #f2f1ec; }
+.hero h1 { color: #fff; }
+.hero .lede { color: #d3d6dc; }
+.hero .hero-sub { color: #e3a63c; }
+.hero .btn-ink { background: var(--lcd); color: var(--lcd-ink); }
+.hero .btn-ghost { color: #f2f1ec; border-color: rgba(255, 255, 255, 0.28); }
+.hero .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.6); }
+.hero-device { background: #3a3f48; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px -20px rgba(0, 0, 0, 0.8); }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.55; }
+.hero-art .ln { stroke: #9aa1ab; stroke-width: 2; opacity: 0.35; }
+.hero-art .bis { stroke: #e3a63c; stroke-width: 2; stroke-dasharray: 7 7; opacity: 0.55; }
+.hero-art circle { fill: #e3a63c; opacity: 0.8; }
+.hero-grid { position: relative; display: grid; gap: 28px; align-items: center; }
+@media (min-width: 720px) { .hero-grid { grid-template-columns: 1.15fr 0.85fr; } }
+h1 { font-size: clamp(44px, 11vw, 60px); white-space: nowrap; line-height: 1.02; font-weight: 900; letter-spacing: -0.02em; margin: 0; }
+.hero-sub { font-weight: 700; font-size: 17px; margin: 10px 0 14px; }
+.lede { font-size: 17px; max-width: 34em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hero-device figcaption { color: #c9ccd2; font-size: 13px; margin-top: 10px; text-align: center; }
+.back { display: inline-block; margin-bottom: 14px; color: #e3a63c; font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 1px solid rgba(227, 166, 60, 0.4); }
+.back:hover { border-bottom-color: #e3a63c; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 18px; border-radius: 10px;
+  font: 700 15px/1 var(--sans); text-decoration: none; cursor: pointer;
+  border: 1.5px solid transparent;
+}
+.btn-ink { background: var(--pen); color: var(--pen-ink); }
+.btn-ink:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+.btn-ghost:hover { border-color: var(--muted); }
+
+/* tabs */
+.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.tabs-inner { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+.tabs-inner::-webkit-scrollbar { display: none; }
+.tabs a { flex: none; padding: 6px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 15px; white-space: nowrap; }
+.tabs a.on { color: var(--pen); background: var(--pen-soft); font-weight: 700; }
+
+/* sections */
+section { padding-top: 52px; scroll-margin-top: 56px; }
+h2 { font-size: 28px; font-weight: 900; line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.01em; }
+h3 { font-size: 18px; font-weight: 700; margin: 30px 0 8px; }
+.note { color: var(--muted); font-size: 14.5px; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps > li { counter-increment: s; position: relative; padding: 2px 0 6px 46px; }
+.steps > li::before {
+  content: counter(s); position: absolute; left: 0; top: 0;
+  width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--pen);
+  color: var(--pen); font: 700 16px/28px var(--mono); text-align: center;
+}
+
+/* keycaps */
+.kc {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.15em; height: 1.95em; padding: 0 0.5em; margin: 0 1px;
+  border-radius: 7px; border: 0;
+  background: var(--key); color: var(--key-ink);
+  font: 600 0.8em/1 var(--mono); letter-spacing: 0;
+  box-shadow: 0 2px 0 var(--body-edge), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  vertical-align: 0.1em; white-space: nowrap;
+}
+button.kc { cursor: pointer; }
+.kc-shift { background: var(--shift); color: #2a1c05; }
+.kc-alpha { background: var(--alpha); color: #fff; }
+.kc-prog, .kc-mode, .kc-exe { background: var(--key-light); color: var(--key-light-ink); }
+.kc-blank { background: transparent; color: var(--muted); box-shadow: none; border: 1.5px dashed var(--muted); font-family: var(--sans); font-weight: 500; }
+.kc.big { font-size: 15px; height: 44px; padding: 0 16px; border-radius: 10px; }
+.keymap { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.km { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 8px; background: var(--body); border-radius: 12px; }
+.km .let { font: 700 20px/1 var(--mono); color: var(--alpha); }
+.km .kc { font-size: 14px; }
+
+table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 15px; }
+th, td { text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+.sym td:first-child { font: 600 18px/1.4 var(--mono); width: 3.2em; }
+@media (max-width: 560px) {
+  table { font-size: 14px; }
+  table.io td, table.io th { min-width: 6.5em; }
+}
+
+/* progress */
+.progress { margin: 18px 0 12px; }
+.progress-bar { height: 8px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.progress-bar span { display: block; height: 100%; width: 0; background: var(--pen); border-radius: 99px; transition: width 0.25s ease; }
+.progress-bar.small { height: 5px; }
+#progText { margin: 8px 0 0; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+
+/* program steps: the whole row is the tap target */
+.lines { list-style: none; padding: 0; margin: 18px 0 0; }
+.line {
+  display: grid; grid-template-columns: 44px 1fr; gap: 10px;
+  padding: 16px 12px; margin-bottom: 10px; border-radius: 14px;
+  background: var(--card); border: 1.5px solid var(--rule);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.line:hover { border-color: var(--muted); }
+.line.done { background: var(--pen-soft); border-color: var(--pen); }
+.tick { position: relative; width: 36px; height: 36px; margin-top: 2px; }
+.tick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.tick span { display: block; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--rule); background: var(--card); }
+.tick input:checked + span { border-color: var(--pen); background: var(--pen); }
+.tick input:checked + span::after {
+  content: ""; position: absolute; left: 13px; top: 7px; width: 8px; height: 16px;
+  border: solid var(--pen-ink); border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.tick input:focus-visible + span { outline: 2px solid var(--pen); outline-offset: 2px; }
+.line-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ln-no { font: 600 13px var(--mono); color: var(--muted); }
+.ln-code { font: 600 18px/1.5 var(--mono); color: var(--ink); word-break: break-all; background: none; padding: 0; }
+.ln-bytes { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.line.done .ln-code { color: var(--muted); }
+.keys { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; }
+.grp { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.glab { font: 600 13px/1 var(--mono); color: var(--pen); padding-left: 2px; min-height: 13px; }
+.grp .kseq { display: inline-flex; gap: 3px; }
+.grp .kc { font-size: 13px; margin: 0; }
+.rep { margin-top: 12px; }
+.rep-note { margin: 0; font-size: 14px; color: var(--muted); }
+.letters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.letter { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); }
+.letter b { font: 700 17px/1 var(--mono); color: var(--alpha); margin-right: 4px; }
+.letter .kc { font-size: 13px; margin: 0; }
+.tip { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.tip::before { content: "提你："; color: var(--ink); font-weight: 700; }
+.listing { margin: 20px 0; }
+.listing summary { cursor: pointer; font-weight: 700; color: var(--pen); }
+.listing pre { font: 600 15px/1.7 var(--mono); background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.callout { border-left: 3px solid var(--pen); padding: 4px 0 4px 14px; margin: 18px 0; }
+
+/* device + LCD */
+.device { margin: 0; background: var(--body); border-radius: 18px; padding: 14px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.6); }
+.lcd {
+  position: relative; background-color: var(--lcd); color: var(--lcd-ink);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.07) 0.9px, transparent 1.1px); background-size: 3px 3px;
+  border-radius: 6px; padding: 18px 12px 10px; min-height: 92px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+  font-family: var(--mono); font-weight: 600;
+}
+.lcd-ind { position: absolute; top: 4px; right: 10px; display: flex; gap: 8px; font-size: 10px; }
+.lcd-ind span { opacity: 0.12; }
+.lcd-ind span.on { opacity: 1; }
+.lcd-top { font-size: 16px; min-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcd-bot { font-size: 26px; text-align: right; min-height: 36px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.lcd-bot.err { font-size: 22px; }
+.lcd-bot.dim { font: 500 15px/36px var(--sans); opacity: 0.55; }
+.lcd-code { font-size: 22px; line-height: 1.5; padding: 22px 14px; text-align: left; word-break: break-all; min-height: 0; }
+.device-keys { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+.disp-tag { font: 600 12px var(--mono); background: var(--lcd); color: var(--lcd-ink); padding: 1px 6px; border-radius: 4px; }
+
+/* examples */
+.ex { position: relative; padding: 22px 0 24px; border-bottom: 1px solid var(--rule); }
+.ex:first-child { border-top: 1px solid var(--rule); }
+.ex-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.ex-no { font: 900 22px/1 var(--sans); color: var(--pen); }
+.ex-tag { font-size: 13.5px; color: var(--muted); border: 1px solid var(--rule); border-radius: 99px; padding: 1px 10px; }
+.ex-q { font-size: 17px; margin-bottom: 0.4em; }
+.ex-zh { font-size: 16px; }
+.ex-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.ex-btns .btn { min-height: 40px; font-size: 14.5px; }
+.ex-btns .btn[aria-expanded="true"] { border-color: var(--pen); color: var(--pen); }
+.ex-panel { margin-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
+.chip { font: 600 14px/1 var(--mono); padding: 7px 9px; border-radius: 7px; background: var(--card); border: 1px solid var(--rule); }
+.chip i { font-style: normal; color: var(--muted); margin-right: 4px; }
+.ex-device { max-width: 420px; }
+.ans { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 6px; }
+.ans h4 { margin: 0 0 6px; font-size: 15px; }
+.ans .work { color: var(--muted); font-size: 15px; }
+
+/* try */
+.try-mode { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 14px; }
+.try-mode label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+.try-mode input { accent-color: var(--pen); width: 18px; height: 18px; }
+.try-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.fld { display: flex; flex-direction: column; gap: 4px; }
+.fld span { font-size: 13.5px; color: var(--muted); }
+.fld span b { font-family: var(--mono); color: var(--ink); }
+.fld input { font: 600 17px var(--mono); padding: 9px 10px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; }
+.fld input:focus { border-color: var(--pen); outline: none; }
+.fld input.bad { border-color: var(--err); }
+.try-out { display: grid; gap: 18px; margin-top: 18px; }
+@media (min-width: 720px) { .try-out { grid-template-columns: 1fr 1fr; align-items: start; } }
+.try-result p { margin: 0 0 8px; }
+.try-result .eq { font-size: 17px; }
+.try-result .err-msg { color: var(--err); font-weight: 700; }
+
+/* faq */
+.faq dt { font-weight: 700; font-size: 17px; margin-top: 22px; }
+.faq dd { margin: 6px 0 0; }
+.faq ul { margin: 0 0 10px; padding-left: 20px; }
+.foot { padding-top: 40px; padding-bottom: 48px; color: var(--muted); font-size: 13.5px; }
+.foot-home { margin: 0 0 14px; }
+.foot-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 40px; margin: 0 0 16px; }
+@media (min-width: 720px) { .foot-cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.foot-lab { margin: 0 0 4px; font-size: 13px; }
+.foot-lab b { margin-right: 8px; font: 700 14.5px var(--mono); color: var(--ink); }
+.foot-links { margin: 0; line-height: 2; }
+.foot-links a { display: inline-block; margin-right: 16px; }
+.foot-links a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+
+/* focus mode */
+.focus { position: fixed; inset: 0; z-index: 50; background: var(--paper); overflow-y: auto; }
+.focus-inner { max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 120px max(16px, env(safe-area-inset-left, 0px)); min-height: 100%; display: flex; flex-direction: column; gap: 16px; }
+.focus-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.focus-head p { margin: 0; font: 600 16px/1.4 var(--mono); color: var(--ink); }
+.focus-head small { display: block; font: 500 13.5px/1.4 var(--sans); color: var(--muted); }
+.focus-head .btn { flex: none; white-space: nowrap; }
+.focus-keys .keys { gap: 14px 18px; }
+.focus-keys .grp .kc, .focus-keys .letter .kc { font-size: 17px; }
+.focus-keys .glab { font-size: 16px; min-height: 16px; }
+.focus-tip { font-size: 15.5px; color: var(--muted); margin: 0; }
+.focus-tip:empty { display: none; }
+.focus-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; justify-content: center;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--paper) 92%, transparent); border-top: 1px solid var(--rule);
+}
+.focus-nav .btn { flex: 1; max-width: 300px; min-height: 52px; font-size: 16px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <line class="ln" x1="40" y1="360" x2="560" y2="60"/>
+    <line class="ln" x1="40" y1="120" x2="560" y2="330"/>
+    <line class="bis" x1="-15" y1="240" x2="584" y2="198"/>
+    <line class="bis" x1="267" y1="-31" x2="302" y2="468"/>
+    <circle cx="284.7" cy="218.8" r="4"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>軌跡 Program</h1>
+      <p class="hero-sub">fx-50FH II，155 步</p>
+      <p class="lede">求「與兩點等距」同「與兩條直線等距」嘅軌跡，直接出 $y = mx + c$。全個程式 155 步。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#examples">睇例題</a>
+        <a class="btn btn-ghost" href="/?p=locus" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：用程式計例 2">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption>例 2：y 軸同 3x + 4y − 12 = 0</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#examples">例題</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <ol class="steps">
+      <li>
+        <p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT。</p>
+      </li>
+      <li>
+        <p><b>揀一個空位。</b>撳 <kbd class="kc">1</kbd> 至 <kbd class="kc">4</kbd> 揀 P1–P4 其中一個未用嘅位。畫面會顯示剩餘位數，要有 155 或以上。</p>
+      </li>
+      <li>
+        <p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP），之後就可以開始入。</p>
+      </li>
+    </ol>
+
+    <h3>字母喺邊</h3>
+    <p>程式用到 7 個字母，全部都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+
+    <h3>程式符號喺邊</h3>
+    <p>入程式時撳 <kbd class="kc kc-prog">Prog</kbd> 會彈出符號選單（同 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc">3</kbd> 一樣）。選單有幾版，用方向掣 <kbd class="kc">▶</kbd> 揭頁。</p>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody id="symtable"></tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <p>程式分成 12 組，重複嘅句子已經併埋一組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText">0 / 12 組，0 / 155 步</p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+    </div>
+
+    <ol class="lines" id="lines"></ol>
+
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+
+    <div class="callout">
+      <p><b>入完之後</b>撳 <kbd class="kc kc-mode">MODE</kbd> <kbd class="kc">1</kbd> 返去 COMP 計數畫面，然後去下面「點用」試一次。</p>
+    </div>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd>，再撳你放程式嗰個位（例如 <kbd class="kc">1</kbd>）。畫面會逐個問你數字，每入一個撳 <kbd class="kc kc-exe">EXE</kbd>。見到 <span class="disp-tag">Disp</span> 就係出緊答案，撳 <kbd class="kc kc-exe">EXE</kbd> 睇下一個。</p>
+
+    <div class="scroll"><table class="io">
+      <thead><tr><th>題目</th><th>輸入次序</th><th>計數機出</th></tr></thead>
+      <tbody>
+        <tr><td>與兩點等距</td><td><b>M = 0</b>，然後 $x_1,\ y_1,\ x_2,\ y_2$</td><td>$m$，然後程式完嗰版出 $c$</td></tr>
+        <tr><td>與兩條相交線等距</td><td><b>M = 1</b>，然後 $a_1,\ b_1,\ c_1,\ a_2,\ b_2,\ c_2$</td><td>$m,\ c,\ m,\ c$（兩條角平分線）</td></tr>
+        <tr><td>與兩條平行線等距</td><td>同上</td><td>$m,\ c$（中間嗰條）</td></tr>
+      </tbody>
+    </table></div>
+    <p>答案就係 $y = mx + c$。程式完嗰陣，頂行會顯示 Lbl 9。兩點模式下面嗰個數就係 $c$；兩線模式下面嗰個數唔係答案，唔使理。</p>
+    <p>兩線模式要先將直線寫成 $ax + by + c = 0$：</p>
+    <div class="scroll"><table class="io">
+      <thead><tr><th>題目寫法</th><th>改寫成</th><th>入 $a,\ b,\ c$</th></tr></thead>
+      <tbody>
+        <tr><td>y 軸</td><td>$1x + 0y + 0 = 0$</td><td>1, 0, 0</td></tr>
+        <tr><td>x 軸</td><td>$0x + 1y + 0 = 0$</td><td>0, 1, 0</td></tr>
+        <tr><td>$x = 4$</td><td>$x - 4 = 0$</td><td>1, 0, −4</td></tr>
+        <tr><td>$y = 2x + 3$</td><td>$2x - y + 3 = 0$</td><td>2, −1, 3</td></tr>
+        <tr><td>$3x + 4y = 12$</td><td>$3x + 4y - 12 = 0$</td><td>3, 4, −12</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">負數用 <kbd class="kc">(−)</kbd> 入。分數可以用 <kbd class="kc">a b/c</kbd> 入，例如 $\tfrac{1}{2}$ 撳 1 <kbd class="kc">a b/c</kbd> 2。</p>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>每題先自己諗吓點入，再撳「點樣入」對答案。計數機畫面可以撳 <kbd class="kc kc-exe">EXE</kbd> 一步步行。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>入任何數字，睇吓部計數機應該出咩。可以入負數、分數（例如 <code>-3/4</code>）或者根號（例如 <code>2√3</code>）。</p>
+    <div class="try-mode" role="radiogroup" aria-label="模式">
+      <label><input type="radio" name="tmode" value="pt"> 兩點（M = 0）</label>
+      <label><input type="radio" name="tmode" value="ln" checked> 兩條直線（M = 1）</label>
+    </div>
+    <div class="try-grid" id="tryFields"></div>
+    <div class="try-out">
+      <div class="device">
+        <div class="lcd" id="tryLcd">
+          <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+          <div class="lcd-top"></div>
+          <div class="lcd-bot"></div>
+        </div>
+        <div class="device-keys">
+          <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+          <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+        </div>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>程式完嗰陣見到 Lbl 9 同一個數</dt>
+      <dd>正常。頂行顯示最後一句 Lbl 9。兩點模式下面嗰個數就係 $c$；兩線模式下面嗰個數唔係答案，答案係之前有 Disp 嗰幾個。</dd>
+
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 會跳返去出錯位置。最常見係負號撳錯：開頭嗰啲 $-$ 要用 <kbd class="kc">(−)</kbd>，括號入面嗰啲先係減號。如果部機唔接受省略咗嘅右括號，就喺嗰度補返個 <kbd class="kc">)</kbd>。</dd>
+
+      <dt>答案有直企線</dt>
+      <dd>
+        <p>直企線 $x = k$ 寫唔成 $y = mx + c$，要自己計：</p>
+        <ul>
+          <li>兩點模式：兩點 y 坐標一樣，程式會 Math ERROR。答案係 $x = \tfrac{x_1 + x_2}{2}$。</li>
+          <li>兩線模式：兩條線唔平行，但係出 Math ERROR，代表其中一條角平分線係直企線。兩條角平分線互相垂直，所以另一條一定打橫；兩條都經過 $L_1$、$L_2$ 嘅交點 $(h, k)$，所以答案係 $y = k$ 同 $x = h$。視乎兩條線點入，打橫嗰條可能會先出咗 $0,\ k$ 先至 Math ERROR，亦可能一個數都未出就 Math ERROR（例如 $y = x$ 同 $y = -x$，答案係 $x = 0$ 同 $y = 0$）。$(h, k)$ 可以用聯立方程 program 嘅兩條直線模式計。</li>
+          <li>兩線模式：兩條線都係直企線（平行），程式會 Math ERROR。中間嗰條係 $x = \tfrac{k_1 + k_2}{2}$，$x = k_1$、$x = k_2$ 係兩條線。</li>
+        </ul>
+      </dd>
+
+      <dt>答案係小數或者帶分數</dt>
+      <dd>撳 <kbd class="kc">a b/c</kbd> 可以轉做分數；撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc">a b/c</kbd> 可以喺帶分數同假分數之間轉。如果答案有根號，就只會出小數。</dd>
+
+      <dt>點知自己入啱晒</dt>
+      <dd>
+        <p>入完行一次呢 5 條測試，全部一樣就可以放心用：</p>
+        <div class="scroll"><table class="io tests">
+          <thead><tr><th>測試</th><th>輸入（M 行先）</th><th>應該出</th></tr></thead>
+          <tbody>
+            <tr><td>兩點</td><td>0, 2, 3, 4, 5</td><td>−1，然後 Lbl 9 嗰版出 7</td></tr>
+            <tr><td>兩條平行線</td><td>1, 2, 3, −1, 4, 6, −5</td><td>−2⌟3, 7⌟12</td></tr>
+            <tr><td>兩條相交線</td><td>1, 3, 4, 2, 5, −12, 1</td><td>−1⌟8, −3⌟16, 8, 31⌟8</td></tr>
+            <tr><td>其中一條係 y 軸</td><td>1, 1, 0, 0, 3, 4, −12</td><td>1⌟2, 3, −2, 3</td></tr>
+            <tr><td>答案有直企線</td><td>1, 2, −1, 0, 2, 1, −8</td><td>0, 4，之後 Math ERROR</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">31⌟8 喺計數機可能顯示成帶分數 3⌟7⌟8，係同一個數。</p>
+      </dd>
+
+      <dt>喺模擬器試行</dt>
+      <dd>
+        <p>撳下面個掣，程式會自動放入呢個網站嘅模擬器，即刻開始行，跟住計數機畫面下面嘅提示入數就得。</p>
+        <p><a class="btn btn-ink" href="/?p=locus" data-sim>放入模擬器試</a></p>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/" aria-current="page">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-inner">
+    <div class="focus-head">
+      <div><p id="focusTitle">第 1 / 12 組</p><small id="focusSub"></small></div>
+      <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+    </div>
+    <div class="progress-bar small"><span id="focusBar"></span></div>
+    <div class="lcd lcd-code" id="focusCode"></div>
+    <div class="focus-keys" id="focusKeys"></div>
+    <p class="focus-tip" id="focusTip"></p>
+    <div class="focus-nav">
+      <button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+      <button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

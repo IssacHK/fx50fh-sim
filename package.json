@@ -1,0 +1,9 @@
+{
+  "name": "fx50fh-sim",
+  "private": true,
+  "version": "1.8.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs && node check9.mjs dist"
+  }
+}

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>聯立方程（直線＋曲線）｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II 程式：直線同圓、拋物線、橢圓或者另一條直線嘅聯立方程，直接出交點。171 步 COMP 程式，逐組入程式、中英對照例題、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .ring { fill: none; stroke: #9aa1ab; stroke-width: 3; opacity: 0.4; }
+.hero-art .cut { stroke: #e3a63c; stroke-width: 4; opacity: 0.6; }
+.hero-art .hit { fill: #e3a63c; opacity: 0.85; }
+.grow-lab { margin: 12px 0 6px; font-weight: 700; }
+.grow { display: grid; gap: 8px; max-width: 520px; }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 312px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input:focus { border-color: var(--pen); outline: none; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.num { font-family: var(--mono); white-space: nowrap; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.res-big p { margin: 4px 0; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+.order.forms td:first-child { white-space: normal; font-family: inherit; }
+.order.forms td:last-child { white-space: nowrap; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; gap: 8px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle class="ring" cx="455" cy="200" r="115"/>
+    <line class="cut" x1="300" y1="330" x2="600" y2="80"/>
+    <circle class="hit" cx="367" cy="274" r="8"/><circle class="hit" cx="544" cy="127" r="8"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>聯立方程（直線＋曲線）</h1>
+      <p class="hero-sub">fx-50FH II COMP 程式，<span data-total>171</span> 步</p>
+      <p class="lede">一條直線 $ax + by + c = 0$，配一條 $a_2x^2 + b_2y^2 + c_2x + dy + e = 0$：圓、拋物線、橢圓，或者另一條直線都得。入 8 個數，直接出交點。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#use">睇點用</a>
+        <a class="btn btn-ghost" href="/?p=simul" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：直線同圓嘅交點">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption id="heroCap">x − y + 1 = 0，x² + y² = 25</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#examples">例題</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位。剩餘位數要有 <span data-total>171</span> 或以上。</p></li>
+      <li><p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
+    </ol>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>符號喺邊</h3>
+    <p>入程式時撳 <kbd class="kc kc-prog">Prog</kbd> 會彈出符號選單，用 <kbd class="kc">▶</kbd> 揭頁：</p>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入數字</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+        <tr><td>⇒</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>條件成立先做後面嗰一句</td></tr>
+        <tr><td>=</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>比較係咪相等</td></tr>
+        <tr><td>Goto</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>跳去某個 Lbl</td></tr>
+        <tr><td>Lbl</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>標記一個位置</td></tr>
+        <tr><td>²</td><td><kbd class="kc">x²</kbd></td><td>跟喺字母後面</td></tr>
+        <tr><td>√(</td><td><kbd class="kc">√</kbd></td><td>自帶開括號</td></tr>
+        <tr><td>−（負號）</td><td><kbd class="kc">(−)</kbd></td><td>一句嘅開頭個 −</td></tr>
+        <tr><td>−（減號）</td><td><kbd class="kc">−</kbd></td><td>兩樣嘢中間嘅減</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <p>程式分成 8 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText">0 / 8 組</p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位，順序入 8 個數：</p>
+    <div>
+      <div>
+        <div class="scroll"><table class="order">
+          <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
+          <tbody>
+            <tr><td>A? B? C?</td><td>直線 $ax + by + c = 0$ 嘅 $a,\ b,\ c$</td></tr>
+            <tr><td>D? ×5</td><td>第二條式 $x^2,\ y^2,\ x,\ y$、常數（五個都係問 D?）</td></tr>
+            <tr class="out"><td>Disp ×3</td><td>$x_1,\ y_1,\ x_2$</td></tr>
+            <tr class="out"><td>完</td><td>$y_2$</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">第二條都係直線嘅話，只出一組 $x,\ y$；直線同雙曲線嘅漸近線平行、或者同拋物線嘅軸平行，都係只得一個交點，一樣只出一組。相切會出兩次同一點。冇交點就出 Math ERROR。兩個交點一定先出 $x$ 細嗰個（開口向下嘅拋物線都係）。</p>
+      </div>
+      <div>
+        <h3>第二條式點入</h3>
+        <div class="scroll"><table class="order forms">
+          <thead><tr><th>形式</th><th>入</th></tr></thead>
+          <tbody>
+            <tr><td>直線 $px + qy + r = 0$</td><td>$0,\ 0,\ p,\ q,\ r$</td></tr>
+            <tr><td>拋物線 $y = px^2 + qx + r$</td><td>$p,\ 0,\ q,\ -1,\ r$</td></tr>
+            <tr><td>圓 $x^2 + y^2 + Dx + Ey + F = 0$</td><td>$1,\ 1,\ D,\ E,\ F$</td></tr>
+            <tr><td>其他 $a_2x^2 + b_2y^2 + c_2x + dy + e = 0$</td><td>$a_2,\ b_2,\ c_2,\ d,\ e$</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">冇嗰項要真係撳 <kbd class="kc">0</kbd> 再撳 <kbd class="kc kc-exe">EXE</kbd>。D? 會顯示住上一個入咗嘅數，唔好淨係撳 EXE，可能會用返嗰個舊數。圓如果係 $(x - h)^2 + (y - k)^2 = r^2$，要先展開。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>每題先自己諗吓點入，再撳「點樣入」對答案。計數機畫面可以撳 <kbd class="kc kc-exe">EXE</kbd> 一步步行。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>可以入整數、小數或者分數（例如 <code>1/3</code>）。網頁會跟住程式一句句計，同計數機出一樣嘅數。</p>
+    <div id="grid"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>直線係垂直線（例如 $x = 3$）</dt>
+      <dd>第一條直線嘅 $b$ 唔可以係 0。有兩個方法：
+        <p>1. 第二條都係直線嘅話，將兩條直線對調咗先入。</p>
+        <p>2. 將兩條式嘅 $x$ 同 $y$ 對調：直線入 $0,\ 1,\ -3$（當佢係 $y = 3$），第二條式入 $b_2,\ a_2,\ d,\ c_2,\ e$。出嚟嘅答案就係 $(y,\ x)$，記得對調返。</p>
+        <p>其實 $x = 3$ 直接代入第二條式最快。</p></dd>
+      <dt>出 Math ERROR</dt>
+      <dd>多數係兩條式冇交點（代入之後 $\Delta &lt; 0$），或者兩條平行直線（重疊嘅兩條直線都會出 Math ERROR）。亦可能係入錯數：記住直線 3 個，第二條式 5 個，冇嗰項要入 0。<p>相切題用整數入一定準。如果入咗小數或者分數，計數機嘅尾數誤差可能令 $\Delta$ 變成好細嘅負數，出 Math ERROR。先將條式乘大變晒整數再入就得。</p></dd>
+<dt>計數機出 $2\times10^{-15}$ 呢類極細數</dt>
+      <dd>計數機內部只計 15 位，答案應該係 0 嗰陣，有時會剩低一啲尾數誤差，顯示成 $1\times10^{-14}$、$-2\times10^{-15}$ 之類。見到 $\times10^{-12}$ 或者更細，當 0 就得。網頁嘅「自己試」已經直接顯示 0。</dd>
+      <dt>答案係小數</dt>
+      <dd>交點有開方嘅話，計數機會出小數，例如 $2.186140662$。題目要準確值就要自己代入計，程式用嚟對答案。</dd>
+      <dt>點解要入咁多 0</dt>
+      <dd>程式用同一條通式處理晒圓、拋物線同直線，冇嗰項就係 0，所以要入 0。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰組睇吓邊個鍵撳錯。最常見係負號 (−) 同減號 − 撳錯。</dd>
+      <dt>喺模擬器試行</dt>
+      <dd>
+        <p>撳下面個掣，程式會自動放入呢個網站嘅模擬器，即刻開始行，跟住計數機畫面下面嘅提示入數就得。</p>
+        <p><a class="btn btn-ink" href="/?p=simul" data-sim>放入模擬器試</a></p>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/" aria-current="page">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-inner">
+    <div class="focus-head">
+      <div><p id="focusTitle">第 1 / 8 組</p><small id="focusSub"></small></div>
+      <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+    </div>
+    <div class="progress-bar small"><span id="focusBar"></span></div>
+    <div class="lcd lcd-code" id="focusCode"></div>
+    <div class="focus-keys" id="focusKeys"></div>
+    <p class="focus-tip" id="focusTip"></p>
+    <div class="focus-nav">
+      <button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+      <button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

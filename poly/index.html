@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>多項式除法＋二次／三次方程｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II 程式：四次或以下除以一次或二次式嘅多項式除法、解二次方程同出拋物線頂點、解三次方程，一個 289 步嘅 COMP 程式。逐組入程式、中英對照例題、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .axis { stroke: #9aa1ab; stroke-width: 1.5; opacity: 0.35; }
+.hero-art .curve { fill: none; stroke: #e3a63c; stroke-width: 4; opacity: 0.55; }
+.hero-art .root { fill: #e3a63c; opacity: 0.8; }
+.hero-art .vtx { fill: none; stroke: #e3a63c; stroke-width: 3; opacity: 0.9; }
+.grow-lab { margin: 12px 0 6px; font-weight: 700; }
+.grow { display: grid; gap: 8px; max-width: 520px; }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 312px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input:focus { border-color: var(--pen); outline: none; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.num { font-family: var(--mono); white-space: nowrap; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.res-big p { margin: 4px 0; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.two.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.two.three .order td:first-child { white-space: normal; }
+@media (max-width: 900px) { .two.three { grid-template-columns: 1fr; gap: 8px; } }
+.two.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.two.four .order td:first-child { white-space: normal; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; gap: 8px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <line class="axis" x1="300" y1="180" x2="600" y2="180"/>
+    <path class="curve" d="M360 30 Q 450 480 540 30"/>
+    <circle class="root" cx="398.04" cy="180" r="7"/><circle class="root" cx="501.96" cy="180" r="7"/>
+    <circle class="vtx" cx="450" cy="255" r="9"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>多項式除法＋二次／三次方程</h1>
+      <p class="hero-sub">fx-50FH II COMP 程式，<span data-total>289</span> 步</p>
+      <p class="lede">四次或以下除以一次或二次式，出商式同餘式；除式 $x^2$ 同 $x$ 位都入 0，就變咗解方程：二次方程出頂點同兩個根，三次方程出晒所有實根。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#use">睇點用</a>
+        <a class="btn btn-ghost" href="/?p=poly" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：二次函數頂點同根">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption id="heroCap">y = x² − 4x + 1</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#examples">例題</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位，剩餘位數要有 <span data-total>289</span> 或以上。</p></li>
+      <li><p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
+      <li><p><b>分數設定（建議）。</b>除法答案成日係分數，設定做假分數會易睇啲：<kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-mode">MODE</kbd>（SETUP），用 <kbd class="kc">▶</kbd> 揭到分數嗰頁，揀 d/c。</p></li>
+    </ol>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>程式符號喺邊</h3>
+    <p>入程式時撳 <kbd class="kc kc-prog">Prog</kbd> 會彈出符號選單，用 <kbd class="kc">▶</kbd> 揭頁：</p>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入數字</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+        <tr><td>⇒</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>條件成立先做後面嗰一句</td></tr>
+        <tr><td>=</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>比較係咪相等</td></tr>
+        <tr><td>≠</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">3</kbd></td><td>唔等於</td></tr>
+        <tr><td>&gt;</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>大於</td></tr>
+        <tr><td>≥</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>大於或等於</td></tr>
+        <tr><td>Goto</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>跳去某個 Lbl</td></tr>
+        <tr><td>Lbl</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>標記一個位置</td></tr>
+      </tbody>
+    </table></div>
+    <h3>數學符號喺邊</h3>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>注意</th></tr></thead>
+      <tbody>
+        <tr><td>²　³</td><td><kbd class="kc">x²</kbd>　<kbd class="kc">x³</kbd></td><td>跟喺字母後面</td></tr>
+        <tr><td>√(</td><td><kbd class="kc">√</kbd></td><td>自帶開括號</td></tr>
+        <tr><td>³√(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">x³</kbd></td><td>立方根</td></tr>
+        <tr><td>cos(　cos⁻¹(</td><td><kbd class="kc">cos</kbd>　<kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">cos</kbd></td><td></td></tr>
+        <tr><td>Ans</td><td><kbd class="kc">Ans</kbd></td><td>上一個答案</td></tr>
+        <tr><td>−（負號）</td><td><kbd class="kc">(−)</kbd></td><td>句子開頭同 √( 後面嗰個 − 都係負號</td></tr>
+        <tr><td>−（減號）</td><td><kbd class="kc">−</kbd></td><td>兩樣嘢中間嘅減</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <p>程式分成 13 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText">0 / 13 組</p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位。四個功能都係同一套入法：先入被除式 5 個係數（$x^4,\ x^3,\ x^2,\ x$、常數，冇嗰項入 0），再入除式 3 個係數（$x^2,\ x$、常數）。入晒先出答案。解方程嗰陣除式入 $0,\ 0$ 之後就唔會再問常數，所以總共入 7 個數。</p>
+    <div class="two four">
+      <div>
+        <h3>除一次式</h3>
+        <p>除式 $x^2$ 位入 0。例：$\div\,(x - 2)$ 入 $0,\ 1,\ -2$</p>
+        <div class="scroll"><table class="order">
+          <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
+          <tbody>
+            <tr><td>A? … X?</td><td>被除式 5 個係數</td></tr>
+            <tr><td>Y? M? Y?</td><td>除式 $0,\ b,\ c$</td></tr>
+            <tr class="out"><td>Disp ×4</td><td>商式 $x^3,\ x^2,\ x$、常數</td></tr>
+            <tr class="out"><td>完</td><td>餘數</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">被除式係三次嘅話，商式第一個數一定係 0。</p>
+      </div>
+      <div>
+        <h3>除二次式</h3>
+        <p>例：$\div\,(x^2 - 2x + 1)$ 入 $1,\ -2,\ 1$</p>
+        <div class="scroll"><table class="order">
+          <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
+          <tbody>
+            <tr><td>A? … X?</td><td>被除式 5 個係數</td></tr>
+            <tr><td>Y? M? Y?</td><td>除式 $a,\ b,\ c$</td></tr>
+            <tr class="out"><td>Disp ×3</td><td>商式 $x^2,\ x$、常數</td></tr>
+            <tr class="out"><td>Disp</td><td>餘式 $x$ 係數</td></tr>
+            <tr class="out"><td>完</td><td>餘式常數項</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>二次方程／頂點</h3>
+        <p>$y = ax^2 + bx + c$ 或 $ax^2 + bx + c = 0$：當佢係 $x(ax^2 + bx + c)$ 嚟入</p>
+        <div class="scroll"><table class="order">
+          <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
+          <tbody>
+            <tr><td>A?</td><td>入 0</td></tr>
+            <tr><td>B? C? D?</td><td>$a,\ b,\ c$</td></tr>
+            <tr><td>X?</td><td>入 0</td></tr>
+            <tr><td>Y? M?</td><td>入 $0,\ 0$</td></tr>
+            <tr class="out"><td>Disp</td><td>0（唔使理）</td></tr>
+            <tr class="out"><td>Disp ×2</td><td>頂點 $h,\ k$</td></tr>
+            <tr class="out"><td>Disp，完</td><td>兩個根（冇實根就出 Math ERROR）</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">頂點係 $(h,\ k)$，即係 $y = a(x - h)^2 + k$。兩個根係 $h \pm \sqrt{-k/a}$，可以用嚟對根式答案。</p>
+      </div>
+      <div>
+        <h3>解三次方程</h3>
+        <p>$ax^3 + bx^2 + cx + d = 0$：除式 $x^2$ 同 $x$ 位都入 0</p>
+        <div class="scroll"><table class="order">
+          <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
+          <tbody>
+            <tr><td>A?</td><td>入 0（$x^4$ 位）</td></tr>
+            <tr><td>B? C? D? X?</td><td>$a,\ b,\ c,\ d$</td></tr>
+            <tr><td>Y? M?</td><td>入 $0,\ 0$</td></tr>
+            <tr class="out"><td>Disp</td><td>第 1 個根</td></tr>
+            <tr class="out"><td>Disp ×2</td><td>唔使理</td></tr>
+            <tr class="out"><td>Disp，完</td><td>第 2、3 個根（得一個實根就出 Math ERROR）</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">第 1 個根一定係實數。根唔會排好次序；重根會重複出。</p>
+      </div>
+    </div>
+    <h3>見到 Math ERROR</h3>
+    <p>解方程時，出完 $h$、$k$ 之後先出 Math ERROR，即係冇（其他）實根：二次方程冇實根，或者三次方程得一個實根。前面出咗嘅數照用，撳 <kbd class="kc">AC</kbd> 離開。一開始就出 Math ERROR 就係入錯數，見「出事點算」。</p>
+    <p class="note">程式完嗰陣，頂行可能會顯示 Lbl 9，下面個數就係最後一個答案。</p>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>每題先自己諗吓點入，再撳「點樣入」對答案。計數機畫面可以撳 <kbd class="kc kc-exe">EXE</kbd> 一步步行。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>可以入整數、小數或者分數（例如 <code>1/3</code>）。網頁會跟住程式一句句咁計，同計數機出一樣嘅數。</p>
+    <div class="try-mode" role="radiogroup" aria-label="模式">
+      <label><input type="radio" name="tmode" value="div" checked> 多項式除法</label>
+      <label><input type="radio" name="tmode" value="quad"> 解二次方程／頂點</label>
+      <label><input type="radio" name="tmode" value="cubic"> 解三次方程</label>
+    </div>
+    <div id="grid"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>除一次式，第一個答案係 0</dt>
+      <dd>正常：被除式得三次，商式就得二次，所以商式 $x^3$ 係數係 0。之後三個數先係商式，最後一個係餘數。</dd>
+      <dt>解二次方程第一個數係 0</dt>
+      <dd>正常：二次式係當 $x(ax^2 + bx + c)$ 嚟入，$x = 0$ 係多出嚟嗰個根，唔要。之後兩個數係頂點，最後兩個先係根。</dd>
+      <dt>解三次方程，$d = 0$ 嗰陣出咗頂點</dt>
+      <dd>$d = 0$ 同解二次方程一樣：$x = 0$ 係其中一個根，跟住兩個數係 $ax^2 + bx + c$ 嘅頂點，最後兩個係另外兩個根。</dd>
+      <dt>係數有分數或者小數</dt>
+      <dd>解方程時最好成條乘分母變返整數先入，重根先會準。除法就直接入分數都得。</dd>
+      <dt>計數機喺 Rad 模式</dt>
+      <dd>冇問題：程式入面 $\cos$ 同 $\cos^{-1}$ 一出一入，角度單位抵銷咗，Deg、Rad、Gra 都計得啱。</dd>
+<dt>計數機出 $2\times10^{-15}$ 呢類極細數</dt>
+      <dd>計數機內部只計 15 位，答案應該係 0 嗰陣，有時會剩低一啲尾數誤差，顯示成 $1\times10^{-14}$、$-2\times10^{-15}$ 之類。見到 $\times10^{-12}$ 或者更細，當 0 就得。網頁嘅「自己試」已經直接顯示 0。</dd>
+      <dt>解方程出 Math ERROR</dt>
+      <dd>出完 $h$、$k$ 先出 Math ERROR 係正常，即係冇其他實根。一開始就出嘅話，多數係入錯咗位：三次方程係 0、$a,\ b,\ c,\ d$、0、0；二次方程係 0、$a,\ b,\ c$、0、0、0（入咗 0、0、$a,\ b,\ c$ 會出錯）。$a$ 入咗 0 都會出錯。重根題如果係數唔係整數，都可能差少少出錯：乘返做整數再試。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰組睇吓邊個鍵撳錯。最常見係負號同減號撳錯，或者 ≥ 揀錯咗 &gt;。</dd>
+      <dt>喺模擬器試行</dt>
+      <dd>
+        <p>撳下面個掣，程式會自動放入呢個網站嘅模擬器，即刻開始行，跟住計數機畫面下面嘅提示入數就得。</p>
+        <p><a class="btn btn-ink" href="/?p=poly" data-sim>放入模擬器試</a></p>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/" aria-current="page">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-inner">
+    <div class="focus-head">
+      <div><p id="focusTitle">第 1 / 13 組</p><small id="focusSub"></small></div>
+      <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+    </div>
+    <div class="progress-bar small"><span id="focusBar"></span></div>
+    <div class="lcd lcd-code" id="focusCode"></div>
+    <div class="focus-keys" id="focusKeys"></div>
+    <p class="focus-tip" id="focusTip"></p>
+    <div class="focus-nav">
+      <button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+      <button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

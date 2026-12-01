@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>fx-50FH II 模擬器｜DSE 計數機程式一按試行</title>
+<meta name="description" content="fx-50FH II 網上模擬器：鍵位同真機一樣，程式一按就放入部機試行。Core（DSE 數學必修部分）：軌跡、多項式除法＋二次／三次方程（連頂點）、聯立方程、三角形四心（連倒推第三個頂點）、切線、三點圓、點與線、解三角形、數列、面積比例；M2（單元二）：消元、行列式＋向量積、導數分子。複數、SD/REG 統計、科學常數，仲有 DSE 分段考試計時器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+/* VOICE everyday study tool for DSE students
+   IDEA the calculator on the exam desk, with program cards that slide into its four program slots
+   PICTURE the fx-50FH II itself, full size and working; its screen shows menus, prompts and the program being edited
+   COLOUR graph-paper ground from the teaching pages, charcoal body, LCD green, pen blue for actions, SHIFT gold and ALPHA rose legends
+   TYPE Noto Sans HK 900 for titles, IBM Plex Mono for keys, screen and step counts
+   LAYOUT laptop: dark title band, then the calculator on the left (sticky) with program cards, run log and slots on the right; phone: title, cards, calculator, run log, slots */
+.wide { max-width: 1120px; }
+[hidden] { display: none !important; }
+
+/* title band */
+.top { background: var(--body); color: #f2f1ec; padding-top: 18px; padding-bottom: 16px; }
+.top-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
+.top h1 { font-size: clamp(30px, 8.4vw, 42px); color: #fff; }
+.top-sub { margin: 6px 0 0; color: #d3d6dc; font-size: 15.5px; line-height: 1.6; }
+.top-nav { display: flex; align-items: flex-start; gap: 12px 28px; flex-wrap: wrap; font-size: 14.5px; }
+.tn-grp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tn-grp.core { flex: 1 1 360px; max-width: 520px; }
+.tn-grp.m2 { flex: 0 1 230px; }
+.top-nav .lab { color: #d3d6dc; font-size: 13.5px; display: flex; align-items: baseline; gap: 8px; }
+.top-nav .lab b { color: #fff; font: 700 15px var(--mono); letter-spacing: 0.02em; }
+.tn-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.top-nav a { flex: none; }
+.top-nav a { color: #f2f1ec; text-decoration: none; white-space: nowrap; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18); }
+.top-nav a:hover { border-color: rgba(255, 255, 255, 0.55); }
+.top-tool { margin: 10px 0 0; }
+.top-tool a { display: inline-block; color: #1f1606; background: var(--shift); font-weight: 700; font-size: 15px; text-decoration: none; padding: 6px 13px; border-radius: 8px; }
+.top-tool a:hover { background: #f0b752; }
+@media (max-width: 640px) {
+  .top-nav { flex-direction: column; width: 100%; gap: 12px; }
+  .tn-grp.core, .tn-grp.m2 { flex: none; max-width: none; width: 100%; }
+}
+
+/* stage: calculator + panels */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "shelf" "calc" "run" "slots"; gap: 28px; padding-top: 20px; }
+.stage > section { padding-top: 0; scroll-margin-top: 12px; }
+.shelf { grid-area: shelf; }
+.calc-col { grid-area: calc; scroll-margin-top: 8px; }
+.runbox { grid-area: run; }
+.slots { grid-area: slots; }
+@media (min-width: 900px) {
+  .stage { grid-template-columns: 392px minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "calc shelf" "calc run" "calc slots"; column-gap: 40px; align-items: start; }
+  .calc-col { position: sticky; top: 14px; }
+}
+.stage h2 { font-size: clamp(23px, 3vw, 28px); margin: 0 0 6px; }
+.lede2 { color: var(--muted); font-size: 15px; margin: 0 0 14px; }
+.meta { font: 600 12.5px/1.4 var(--mono); color: var(--muted); white-space: nowrap; }
+.btn-sm { min-height: 38px; padding: 0 13px; font-size: 14.5px; border-radius: 9px; }
+
+/* program cards */
+.cards { display: flex; flex-direction: column; gap: 22px; }
+.cgrp-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--rule); font-size: 15px; font-weight: 500; color: var(--muted); }
+.cgrp-h b { font: 700 20px var(--mono); color: var(--ink); letter-spacing: 0.02em; }
+.cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 600px) and (max-width: 899px) { .cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 12px 14px; background: var(--card); border: 1.5px solid var(--rule); border-radius: 14px; }
+.card.on { border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft); }
+.card h3 { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.3; }
+.card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.card .go { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.card .go a { font-size: 14px; font-weight: 500; }
+.card.tri { grid-column: 1 / -1; }
+.vers { display: flex; flex-wrap: wrap; gap: 8px; }
+.vers .btn { flex: 1 1 210px; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.vers .btn span { font: 600 12.5px var(--mono); opacity: 0.8; }
+
+/* calculator */
+.calc { margin: 0 auto; max-width: 400px; padding: 10px 13px 15px; border-radius: 28px; color: #f2f1ec;
+  background: linear-gradient(180deg, #363b43 0%, #2b2f35 38%, #26292f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -3px 0 rgba(0, 0, 0, 0.28), 0 26px 50px -26px rgba(0, 0, 0, 0.7);
+  -webkit-user-select: none; user-select: none; }
+.calc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; padding: 0 4px 6px; }
+.model { font: 600 14px/1 var(--mono); color: #c9ccd2; }
+.model small { font: 500 12px var(--sans); color: #8d949e; margin-left: 6px; }
+.edbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.seg { display: inline-flex; border: 1px solid #4a5059; border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: #aeb4bd; font: 600 11.5px/1 var(--mono); padding: 7px 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--lcd); color: var(--lcd-ink); }
+.edbar .done { border: 0; border-radius: 8px; background: var(--key-light); color: var(--key-light-ink); font: 700 13px/1 var(--sans); padding: 7px 10px; cursor: pointer; }
+.edbar .pn { font: 600 13px var(--mono); color: var(--shift); }
+
+.scr { position: relative; border: 6px solid #1c1f24; border-radius: 10px; padding: 5px 9px 6px; background-color: var(--lcd); color: var(--lcd-ink);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.07) 0.9px, transparent 1.1px); background-size: 3px 3px;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.3); font-family: var(--mono); font-weight: 600; -webkit-user-select: text; user-select: text; }
+.ind { display: flex; justify-content: space-between; height: 11px; font: 600 8.5px/11px var(--mono); }
+.ind span { opacity: 0.1; }
+.ind span.on { opacity: 0.95; }
+.scr-body { height: 74px; }
+.l1 { display: flex; align-items: baseline; gap: 6px; height: 30px; margin-top: 3px; font-size: 17px; line-height: 30px; }
+.l1 .pfx { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l1 input { flex: 1; width: 100%; min-width: 0; border: 0; padding: 0; margin: 0; background: transparent; color: inherit; font: inherit; outline: none; caret-color: var(--lcd-ink); }
+.l2 { height: 41px; text-align: right; font-size: 30px; line-height: 41px; white-space: nowrap; overflow: hidden; }
+.l2.sm { font-size: 21px; }
+.l2.err { font-size: 22px; }
+.menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0 10px; height: 74px; overflow-y: auto; padding-top: 2px; font-size: 15px; line-height: 19px; scrollbar-width: thin; }
+.menu.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 13px; }
+.menu .mt { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 11.5px; line-height: 15px; opacity: 0.72; }
+.menu button { border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0 3px; border-radius: 4px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu button:hover { background: rgba(28, 37, 23, 0.12); }
+.menu button:disabled { opacity: 0.38; cursor: default; }
+.scr.editing .scr-body { height: 190px; }
+#ed { display: block; width: 100%; height: 186px; margin-top: 3px; resize: none; border: 0; padding: 0; background: transparent; color: inherit; font: 600 16px/1.5 var(--mono); outline: none; caret-color: var(--lcd-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.hint { margin: 9px 3px 0; min-height: 42px; font-size: 13.5px; line-height: 1.55; color: #d3d6dc; -webkit-user-select: text; user-select: text; }
+.hint b { color: var(--shift); font: 600 13.5px var(--mono); margin-right: 5px; }
+.hint.toast { color: #f2d49a; }
+
+.kpad { margin-top: 6px; }
+.krow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 7px; margin-top: 2px; }
+.krow.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 9px; margin-top: 4px; }
+.kcell { display: flex; flex-direction: column; min-width: 0; }
+.lg { display: flex; justify-content: space-between; gap: 2px; height: 13px; padding: 0 1px; font: 600 9.5px/13px var(--mono); white-space: nowrap; overflow: hidden; }
+.lg .s { color: var(--shift); }
+.lg .a { color: #f28da1; margin-left: auto; }
+.k { display: flex; align-items: center; justify-content: center; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 8px; cursor: pointer;
+  background: #40454e; color: var(--key-ink); font: 600 13px/1 var(--mono); white-space: nowrap;
+  box-shadow: 0 2px 0 #17191d, inset 0 1px 0 rgba(255, 255, 255, 0.12); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.k:active, .k.down { transform: translateY(2px); box-shadow: 0 0 0 #17191d, inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.k.num { height: 40px; font-size: 19px; background: #585e69; }
+.k.light { background: var(--key-light); color: var(--key-light-ink); }
+.k.shift { background: var(--shift); color: #2a1c05; }
+.k.alpha { background: var(--alpha); color: #fff; }
+.k.red { background: #c4553f; color: #fff; font-size: 15px; }
+.k.top { height: 28px; font-size: 11px; }
+.k.num.sm { font-size: 15px; }
+.k.on { box-shadow: 0 0 0 2px #fff inset, 0 2px 0 #17191d; }
+.updn { display: flex; flex-direction: column; gap: 3px; margin-top: 13px; }
+.updn .k { height: 12.5px; font-size: 8px; border-radius: 5px; }
+
+/* run panel */
+.run-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.run-head h2 { margin: 0; }
+.pbadge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 26px; padding: 0 6px; border-radius: 7px; background: var(--body); color: var(--shift); font: 600 13.5px/1 var(--mono); }
+.run-how { margin: 10px 0 12px; }
+.demo { background: var(--card); border: 1.5px solid var(--rule); border-radius: 14px; padding: 12px 14px; }
+.demo p { margin: 0 0 6px; font-size: 15px; }
+.seq { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; }
+.seq code { font-size: 14px; padding: 3px 7px; background: var(--paper); border: 1px solid var(--rule); }
+.demo .btn { margin-top: 2px; }
+.log { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.log li { display: grid; grid-template-columns: 52px minmax(0, auto) minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.log .tg { font: 600 13px var(--mono); color: var(--muted); }
+.log .vl { font: 600 16px var(--mono); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.log .lb { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.log li.out .tg { color: var(--pen); }
+.log li.out .vl { color: var(--pen); }
+.log-empty { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+
+/* slots */
+.slots-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.slots-head h2 { margin: 0; }
+.membar { height: 8px; margin: 10px 0 12px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.membar span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--pen); transition: width 0.25s ease; }
+.membar.over span { background: var(--err); }
+.mem.over { color: var(--err); }
+.slot-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; background: var(--card); border: 1.5px solid var(--rule); border-radius: 12px; }
+.slot.on { border-color: var(--pen); }
+.slot .nm { display: block; font-weight: 700; font-size: 15.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .nm.empty { color: var(--muted); font-weight: 500; }
+.slot input { width: 100%; font: 700 15px var(--sans); padding: 6px 8px; border: 1.5px solid var(--pen); border-radius: 8px; background: var(--card); color: var(--ink); }
+.sl-act { display: flex; gap: 6px; }
+.sl-act button { min-height: 36px; padding: 0 11px; border-radius: 9px; border: 1.5px solid var(--rule); background: transparent; color: var(--ink); font: 700 14px/1 var(--sans); cursor: pointer; }
+.sl-act button:hover { border-color: var(--muted); }
+.sl-act button.run { background: var(--pen); border-color: var(--pen); color: var(--pen-ink); }
+.sl-act button.warn { border-color: var(--err); color: var(--err); }
+@media (prefers-reduced-motion: reduce) { .membar span { transition: none; } }
+
+/* help + footer */
+.help { padding-top: 56px; }
+.help h2 { margin-bottom: 10px; }
+.help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 32px; }
+.help-grid h3 { margin: 16px 0 4px; font-size: 17px; }
+.help-grid p { font-size: 15px; line-height: 1.7; }
+.help .kc { font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap wide top-in">
+    <div>
+      <h1>fx-50FH II 模擬器</h1>
+      <p class="top-sub">DSE 准用計數機，鍵位同真機一樣。</p>
+      <p class="top-tool"><a href="/timer/">⏱ DSE 分段計時器</a></p>
+    </div>
+    <nav class="top-nav" aria-label="程式教學">
+      <div class="tn-grp core">
+        <span class="lab"><b>Core</b>DSE 數學必修部分</span>
+        <div class="tn-links">
+          <a href="/locus/">軌跡</a>
+          <a href="/poly/">多項式除法＋二次／三次方程</a>
+          <a href="/simul/">聯立方程</a>
+          <a href="/tri/">三角形四心</a>
+          <a href="/tangent/">切線</a>
+          <a href="/circle3/">三點圓</a>
+          <a href="/ptline/">點與線</a>
+          <a href="/sss/">解三角形</a>
+          <a href="/seq/">數列</a>
+          <a href="/area/">面積比例</a>
+        </div>
+      </div>
+      <div class="tn-grp m2">
+        <span class="lab"><b>M2</b>單元二</span>
+        <div class="tn-links">
+          <a href="/elim/">消元、行列式＋向量積</a>
+          <a href="/deriv/">導數分子</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap wide stage">
+
+  <section class="shelf" id="shelf" aria-labelledby="shelfH">
+    <h2 id="shelfH">一按，程式就入咗部機</h2>
+    <p class="lede2">程式會放入 P1 至 P4 其中一格，即刻開始行。跟住計數機畫面下面嘅提示入數就得。</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <div class="calc-col" id="calcCol">
+    <figure class="calc" id="calc" aria-label="fx-50FH II 模擬器">
+      <div class="calc-head" id="calcHead">
+        <span class="model">fx-50FH II<small>模擬器</small></span>
+        <div class="edbar" id="edbar" hidden></div>
+      </div>
+      <div class="scr" id="scr">
+        <div class="ind" id="ind" aria-hidden="true"></div>
+        <div class="scr-body">
+          <div id="lines">
+            <div class="l1"><span class="pfx" id="pfx"></span><input id="lcdIn" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="輸入（電腦可以直接打字，Enter 即係 EXE）"></div>
+            <div class="l2" id="l2" aria-live="polite">0</div>
+          </div>
+          <div class="menu" id="menu" hidden></div>
+          <textarea id="ed" hidden inputmode="none" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="程式內容"></textarea>
+        </div>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="kpad" id="keys"></div>
+    </figure>
+  </div>
+
+  <section class="runbox" id="runbox" aria-labelledby="runName" hidden>
+    <div class="run-head">
+      <span class="pbadge" id="runSlot">P1</span>
+      <h2 id="runName"></h2>
+      <span class="meta" id="runMeta"></span>
+      <a id="runPage" href="/">教學</a>
+    </div>
+    <p class="run-how" id="runHow"></p>
+    <div class="demo" id="demo"></div>
+    <ol class="log" id="log"></ol>
+    <p class="log-empty" id="logEmpty">入咗嘅數同出嘅答案會逐行記低喺度（真機冇呢樣嘢）。</p>
+  </section>
+
+  <section class="slots" aria-labelledby="slotsH">
+    <div class="slots-head">
+      <h2 id="slotsH">部機入面嘅程式</h2>
+      <span class="meta mem" id="mem"></span>
+    </div>
+    <div class="membar" id="membar"><span></span></div>
+    <ol class="slot-list" id="slotList"></ol>
+    <p class="note">真機四格程式共用 680 步。呢度嘅程式會記住喺你部機嘅瀏覽器，下次開返仲喺度。想自己寫，揀一格撳「寫」或者「改」。</p>
+  </section>
+
+</main>
+
+<section class="wrap wide help" aria-labelledby="helpH">
+  <h2 id="helpH">用法</h2>
+  <div class="help-grid">
+    <div>
+      <h3>計數</h3>
+      <p><kbd class="kc kc-shift">SHIFT</kbd> 同 <kbd class="kc kc-alpha">ALPHA</kbd> 撳一下用一次，同真機一樣。<kbd class="kc">DEL</kbd> 刪一個字，<kbd class="kc">AC</kbd> 清晒，▲▼ 叫返之前條式。用電腦可以撳一下畫面直接打字，Enter 即係 <kbd class="kc kc-exe">EXE</kbd>。答案出咗之後撳 <kbd class="kc">a b/c</kbd> 轉分數，<kbd class="kc">°′″</kbd> 轉度分秒。</p>
+    </div>
+    <div>
+      <h3>行程式</h3>
+      <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳 1 至 4。見到 <code>X?</code> 就入數撳 <kbd class="kc kc-exe">EXE</kbd>；乜都唔入淨係撳 EXE，會用返個字母原本嘅數，同真機一樣。見到 Disp 撳 EXE 行落去。複數答案角落有 R⇔I，撳 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-exe">EXE</kbd> 睇虛部。</p>
+    </div>
+    <div>
+      <h3>寫程式</h3>
+      <p>喺「部機入面嘅程式」揀一格撳「寫」或者「改」，程式會喺畫面度顯示。<kbd class="kc kc-prog">Prog</kbd> 出指令選單（? → : ◢ ⇒ Goto Lbl 呢啲），<kbd class="kc kc-exe">EXE</kbd> 入 <code>:</code>，<kbd class="kc">AC</kbd> 或者「完成」離開。角度單位同 Fix、Sci、Norm 喺 <kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc kc-mode">MODE</kbd>。</p>
+    </div>
+    <div>
+      <h3>同真機唔同嘅地方</h3>
+      <p>未有 BASE-N、REG 回歸系數（a、b、r、x̂、ŷ）、FMLA 內置公式同 ENG 顯示。步數按真機計法計。考試前記住喺真機試一次。</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap wide foot">
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+  <p>本站非官方，與 CASIO 及香港考評局無關。</p>
+</footer>
+
+<script src="/engine.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

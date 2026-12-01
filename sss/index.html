@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>解三角形（SSS／SAS）｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II COMP 程式：知道三邊（SSS）或者兩邊夾角（SAS），出第三邊同三個角。65 步。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .tri { fill: none; stroke: #9aa1ab; stroke-width: 3; opacity: 0.4; stroke-linejoin: round; }
+.grow { display: grid; gap: 8px; max-width: 520px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 420px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input:focus { border-color: var(--pen); outline: none; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.num { font-family: var(--mono); white-space: nowrap; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+.fig { max-width: 300px; margin: 8px 0; }
+.fig svg { width: 100%; height: auto; }
+.fig text { font: 600 15px var(--mono); fill: var(--ink); }
+.fig .ln { fill: none; stroke: var(--ink); stroke-width: 2; }
+.fig .hl { fill: none; stroke: #e3a63c; stroke-width: 3; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <polygon class="tri" points="330,320 580,320 470,110"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>解三角形</h1>
+      <p class="hero-sub">SSS／SAS，fx-50FH II COMP 程式，<span data-total>65</span> 步</p>
+      <p class="lede">知道三條邊（SSS），或者兩條邊同夾角（SAS），一次過出第三邊同三個角。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#use">睇點用</a>
+        <a class="btn btn-ghost" href="/?p=sss" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：a = 8，b = 5，角 C = 60 度">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption>SAS：a = 8，b = 5，∠C = 60°</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#examples">例題</a>
+    <a href="#why">點解得</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀空位。剩餘位數要有 <span data-total>65</span> 或以上。</p></li>
+      <li><p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
+      <li><p><b>角度單位。</b>入嘅角同出嘅角都跟計數機而家嘅單位。DSE 用 Deg：<kbd class="kc kc-shift">SHIFT</kbd> <kbd class="kc">MODE</kbd>（SETUP），揀 <kbd class="kc">1</kbd>，畫面頂見到 <b>D</b>。</p></li>
+    </ol>
+    <p class="note">呢個程式 65 步；真機四格共用 680 步。</p>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>符號喺邊</h3>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入數字</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+        <tr><td>⇒</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>成立先做後面（= 係 Prog ▶ 2）</td></tr>
+        <tr><td>Pol(</td><td><kbd class="kc kc-shift">SHIFT</kbd> 再撳印住 <b>Pol(</b> 嗰粒鍵（模擬器上喺 <kbd class="kc">+</kbd> 鍵）</td><td>由 $(x, y)$ 計長度同方向角，長度放入 X，方向角放入 Y</td></tr>
+        <tr><td>,</td><td>印住 <b>,</b> 嗰粒鍵（唔使 SHIFT）</td><td>Pol( 入面分隔 $x$ 同 $y$</td></tr>
+        <tr><td>°</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">Ans</kbd>（DRG▸ 選單）再撳 <kbd class="kc">1</kbd></td><td>將 180 當度數，自動轉成計數機而家嘅單位</td></tr>
+        <tr><td>cos⁻¹(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">cos</kbd></td><td>反餘弦，出 0° 至 180°</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <p>程式分成 8 組。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText">0 / 8 組</p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>確認 COMP 同角度單位，撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位，順序入四個數：</p>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>畫面</th><th>入咩</th></tr></thead>
+      <tbody>
+        <tr><td>A?</td><td>邊 $a$</td></tr>
+        <tr><td>B?</td><td>邊 $b$</td></tr>
+        <tr><td>C?</td><td>邊 $c$（唔知就入 0）</td></tr>
+        <tr><td>D?</td><td>$\angle C$ 嘅度數（唔知就入 0）</td></tr>
+        <tr class="out"><td>Disp ×3</td><td>邊 $c$，$\angle A$，$\angle B$（度），逐個撳 EXE</td></tr>
+        <tr class="out"><td>完</td><td>$\angle C$（度）</td></tr>
+      </tbody>
+    </table></div>
+    <h3>邊同角點叫</h3>
+    <div class="fig"><svg viewBox="0 0 300 190" role="img" aria-label="三角形，角 C 夾住邊 a 同邊 b">
+      <polygon class="ln" points="30,160 270,160 200,30"/>
+      <path class="hl" d="M 244,160 A 26 26 0 0 1 257.7,137.1"/>
+      <text x="14" y="176">B</text><text x="268" y="176">C</text><text x="198" y="22">A</text>
+      <text x="140" y="180">a</text><text x="236" y="88">b</text><text x="108" y="86">c</text>
+    </svg></div>
+    <p>程式嘅 A?、B?、C? 入嘅係邊 $a$、$b$、$c$（細楷，唔係頂點），D? 入 $\angle C$。</p>
+    <p><b>$\angle C$ 係夾住 $a$、$b$ 嗰隻角</b>；$a$ 對住 $\angle A$，$b$ 對住 $\angle B$。</p>
+    <ul>
+      <li><b>SAS（兩邊夾角）：</b>已知嗰隻角叫 $\angle C$，夾住佢嗰兩邊叫 $a$、$b$。入 $a$、$b$、<b>c = 0</b>、$\angle C$。</li>
+      <li><b>SSS（三邊）：</b>入 $a$、$b$、$c$，<b>$\angle C$ = 0</b>。</li>
+    </ul>
+    <p class="note">邊長可以直接入根號，例如 <kbd class="kc">√</kbd> 29 <kbd class="kc kc-exe">EXE</kbd>。SSS 嘅第一個答案 $c$ 同 SAS 嘅最後一個答案 $\angle C$ 淨係重複你入嘅數。</p>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <article class="ex">
+      <div class="ex-head"><span class="ex-no">例 1</span><span class="ex-tag">SAS 兩邊夾角</span></div>
+      <p class="ex-q" lang="en">In $\triangle ABC$, $a = 8$, $b = 5$ and $\angle C = 60^\circ$. Find $c$ and $\angle A$.</p>
+      <p class="ex-q ex-zh">在 $\triangle ABC$ 中，$a = 8$、$b = 5$、$\angle C = 60^\circ$。求 $c$ 及 $\angle A$。</p>
+      <details class="listing"><summary>點樣入同答案</summary>
+        <p>順序入 <code>8</code>、<code>5</code>、<code>0</code>、<code>60</code>。計數機順序出 <code>7</code>、<code>81.7867893</code>、<code>38.2132107</code>、<code>60</code>。</p>
+        <div class="ans"><h4>手算</h4>
+          <p>$c^2 = 8^2 + 5^2 - 2(8)(5)\cos 60^\circ = 49$，所以 $c = 7$。</p>
+          <p>$\cos A = \dfrac{5^2 + 7^2 - 8^2}{2(5)(7)} = \dfrac{1}{7}$，所以 $\angle A = 81.8^\circ$（準確至 3 位有效數字）。</p>
+          <p class="work">$c = 7$，$\angle A = 81.8^\circ$，$\angle B = 38.2^\circ$。</p></div>
+      </details>
+    </article>
+    <article class="ex">
+      <div class="ex-head"><span class="ex-no">例 2</span><span class="ex-tag">SSS 三邊求角</span></div>
+      <p class="ex-q" lang="en">In $\triangle ABC$, $a = 5$, $b = 6$ and $c = 7$. Find $\angle A$.</p>
+      <p class="ex-q ex-zh">在 $\triangle ABC$ 中，$a = 5$、$b = 6$、$c = 7$。求 $\angle A$。</p>
+      <details class="listing"><summary>點樣入同答案</summary>
+        <p>順序入 <code>5</code>、<code>6</code>、<code>7</code>、<code>0</code>。計數機順序出 <code>7</code>、<code>44.4153086</code>、<code>57.12165044</code>、<code>78.46304097</code>。</p>
+        <div class="ans"><h4>手算</h4>
+          <p>$\cos A = \dfrac{6^2 + 7^2 - 5^2}{2(6)(7)} = \dfrac{5}{7}$。</p>
+          <p class="work">$\angle A = 44.4^\circ$（準確至 3 位有效數字）。</p></div>
+      </details>
+    </article>
+  </section>
+
+  <section id="why">
+    <h2>點解行得</h2>
+    <p><b>SSS 先搵 $\angle C$。</b>D（即 $\angle C$）係 0 就用餘弦定理：$\cos C = \dfrac{a^2 + b^2 - c^2}{2ab}$，再 cos⁻¹。SAS 入咗角就跳過。</p>
+    <p><b>之後兩種情況一樣做。</b>將 $C$ 放喺原點，$CA$ 沿 $x$ 軸，咁 $A$ 嘅座標係 $(b, 0)$。$B$ 離原點 $a$，方向角係 $\angle C$，所以 $B = (a\cos C,\ a\sin C)$。</p>
+    <p>由 $A$ 去 $B$ 嘅向量 $AB$ 就係 $(a\cos C - b,\ a\sin C)$。程式將呢兩個數放入 Pol(，計數機即刻算出：</p>
+    <ul>
+      <li>長度 $= c$（放入 X）。</li>
+      <li>方向角 $\theta$（放入 Y）。$AB$ 同 $x$ 軸正方向夾角 $\theta$，而 $\angle A$ 係 $AB$ 同 $AC$ 之間嘅角，$AC$ 指向 $x$ 軸負方向，所以 $\angle A = 180^\circ - \theta$。</li>
+      <li>$\theta$ 亦係 $\triangle ABC$ 嘅外角，等於 $\angle B + \angle C$，所以 $\angle B = \theta - \angle C$。</li>
+    </ul>
+    <p>cos⁻¹ 出 $0^\circ$ 至 $180^\circ$，唔使擔心鈍角定銳角。程式寫 180°，計數機會按而家嘅單位轉換。</p>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <div id="grid"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>出 Math ERROR</dt>
+      <dd>三條邊砌唔成三角形（最長嗰條大過另外兩條之和，例如 $1,\ 2,\ 10$），或者 $c$ 同 $\angle C$ 兩個都入咗 0。SAS 要入角，SSS 要入第三條邊。</dd>
+      <dt>SAS 答案對唔上</dt>
+      <dd>$\angle C$ 一定要係夾住 $a$、$b$ 嗰隻角。題目個角叫 $A$ 嘅話，照樣當 $\angle C$ 入，答案嘅標籤自己對返。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳去出錯位置，對返上面嗰組。常見係 − 同 (−)，或者 ⇒ 同 = 撳錯。</dd>
+      <dt>喺模擬器試行</dt>
+      <dd>
+        <p>撳下面個掣，程式會放入模擬器即刻行，跟畫面下面嘅提示入數。</p>
+        <p><a class="btn btn-ink" href="/?p=sss" data-sim>放入模擬器試</a></p>
+      </dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/" aria-current="page">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+  <div class="focus-inner">
+    <div class="focus-head">
+      <div><p id="focusTitle">第 1 / 8 組</p><small id="focusSub"></small></div>
+      <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
+    </div>
+    <div class="progress-bar small"><span id="focusBar"></span></div>
+    <div class="lcd lcd-code" id="focusCode"></div>
+    <div class="focus-keys" id="focusKeys"></div>
+    <p class="focus-tip" id="focusTip"></p>
+    <div class="focus-nav">
+      <button class="btn btn-ghost" type="button" id="focusPrev">上一組</button>
+      <button class="btn btn-ink" type="button" id="focusNext">入咗，下一組</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

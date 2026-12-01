@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>商式、積式、根式微分｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II COMP 程式（M2 微積分）：入 f = Ax² + Bx + C 同 g = Dx² + Xx + Y 同指數 M，出 f / gᴹ 導數嘅分子係數。73 步，逐組入程式、中英對照例題、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .axis { stroke: #9aa1ab; stroke-width: 2; opacity: 0.35; }
+.hero-art .crv { fill: none; stroke: #9aa1ab; stroke-width: 4; opacity: 0.5; stroke-linejoin: round; }
+.hero-art .tl { stroke: #e3a63c; stroke-width: 4; opacity: 0.6; }
+.hero-art .hit { fill: #e3a63c; opacity: 0.85; }
+.grow-lab { margin: 12px 0 6px; font-weight: 700; }
+.grow { display: grid; gap: 8px; max-width: 420px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grow.one { grid-template-columns: minmax(0, 1fr); max-width: 136px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input:focus { border-color: var(--pen); outline: none; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+h1 { font-size: clamp(30px, 8.4vw, 56px); }
+.hand { background: var(--body); border-radius: 12px; padding: 4px 16px; margin: 12px 0; }
+.big-eq { overflow-x: auto; padding: 4px 0; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <line class="axis" x1="300" y1="200" x2="600" y2="200"/>
+    <line class="axis" x1="450" y1="20" x2="450" y2="380"/>
+    <polyline class="crv" points="310.0,251.8 314.4,253.2 318.8,254.8 323.1,256.4 327.5,258.1 331.9,259.9 336.3,261.8 340.6,263.9 345.0,266.0 349.4,268.3 353.8,270.7 358.1,273.2 362.5,275.9 366.9,278.7 371.3,281.6 375.6,284.8 380.0,288.0 384.4,291.3 388.8,294.8 393.1,298.2 397.5,301.5 401.9,304.6 406.3,307.3 410.6,309.2 415.0,310.0 419.4,309.0 423.8,305.6 428.1,298.9 432.5,288.0 436.9,272.3 441.3,251.8 445.6,227.1 450.0,200.0 454.4,172.9 458.8,148.2 463.1,127.7 467.5,112.0 471.9,101.1 476.3,94.4 480.6,91.0 485.0,90.0 489.4,90.8 493.8,92.7 498.1,95.4 502.5,98.5 506.9,101.8 511.3,105.2 515.6,108.7 520.0,112.0 524.4,115.2 528.8,118.4 533.1,121.3 537.5,124.1 541.9,126.8 546.3,129.3 550.6,131.7 555.0,134.0 559.4,136.1 563.8,138.2 568.1,140.1 572.5,141.9 576.9,143.6 581.3,145.2 585.6,146.8 590.0,148.2"/>
+    <line class="tl" x1="436.0" y1="207.0" x2="495.5" y2="27.5"/>
+    <circle class="hit" cx="467.5" cy="112.0" r="8"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>商式、積式、根式微分</h1>
+      <p class="hero-sub">fx-50FH II COMP 程式，<span data-total>73</span> 步</p>
+      <p class="lede">M2 微積分嘅 quotient rule、product rule 同 $\dfrac{f}{\sqrt{g}}$：入 $f = Ax^2 + Bx + C$、$g = Dx^2 + Xx + Y$ 同指數 $M$，出 $\dfrac{d}{dx}\dfrac{f}{g^M}$ 嘅分子係數。DSE 要working，所以呢個程式係用嚟對答案，唔係代替手算。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#use">睇點用</a>
+        <a class="btn btn-ghost" href="/?p=deriv" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：對 (x² + 1)/(x − 2) 微分，M = 1">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption id="heroCap">(x² + 1)/(x − 2)，M = 1</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#why">原理</a>
+    <a href="#examples">例題</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <p>呢個程式處理形如 $\dfrac{f(x)}{\big(g(x)\big)^M}$ 嘅式，其中 $f$、$g$ 都係二次或以下嘅多項式。商（$\dfrac{f}{g}$）、積（$f \cdot g$）同 $\dfrac{f}{\sqrt{g}}$ 都係特別情況。DSE M2 成日考呢類微分，手算要展開、合併，最易錯，所以用程式<b>對答案</b>。</p>
+    <p class="note">呢個程式 <span data-total>73</span> 步；真機四格共用 680 步，入之前記得睇吓剩餘位數。</p>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位。剩餘位數要有 <span data-total>73</span> 或以上。</p></li>
+      <li><p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
+    </ol>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>符號喺邊</h3>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入一個數</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp），會自動閂埋前面未閂嘅括號</td></tr>
+        <tr><td>−（減號）</td><td><kbd class="kc">−</kbd></td><td>全個程式都係減號，冇用到負號</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <p>程式分成 7 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText"></p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+      <a class="btn btn-ink" href="/?p=deriv" data-sim>放入模擬器試</a>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位，順序入 7 個數：</p>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>畫面</th><th>入咩</th></tr></thead>
+      <tbody>
+        <tr><td>M?</td><td>指數 $M$（見下表）</td></tr>
+        <tr><td>A?</td><td>$f$ 嘅 $x^2$ 係數 $A$</td></tr>
+        <tr><td>B?</td><td>$f$ 嘅 $x$ 係數 $B$</td></tr>
+        <tr><td>C?</td><td>$f$ 嘅常數 $C$</td></tr>
+        <tr><td>D?</td><td>$g$ 嘅 $x^2$ 係數 $D$</td></tr>
+        <tr><td>X?</td><td>$g$ 嘅 $x$ 係數 $X$</td></tr>
+        <tr><td>Y?</td><td>$g$ 嘅常數 $Y$</td></tr>
+        <tr class="out"><td>Disp</td><td>分子 $x^3$ 嘅係數</td></tr>
+        <tr class="out"><td>Disp</td><td>分子 $x^2$ 嘅係數</td></tr>
+        <tr class="out"><td>Disp</td><td>分子 $x$ 嘅係數</td></tr>
+        <tr class="out"><td>完</td><td>分子常數項</td></tr>
+      </tbody>
+    </table></div>
+    <p>$f$ 或者 $g$ 冇二次項（或者冇一次項），嗰個位就入 <kbd class="kc">0</kbd>。例如 $g = x - 2$ 入 $D = 0$、$X = 1$、$Y = -2$；$f = x$ 入 $A = 0$、$B = 1$、$C = 0$；常數 $f = 3$ 入 $A = 0$、$B = 0$、$C = 3$。</p>
+    <h3>M 入咩</h3>
+    <p>將式子寫成 $f \cdot g^{-M}$，$M$ 就係 $g$ 分母嗰個指數：</p>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>式子</th><th>M</th><th>分母 $g^{M+1}$</th></tr></thead>
+      <tbody>
+        <tr><td>$\dfrac{f}{g}$（quotient rule）</td><td>1</td><td>$g^2$</td></tr>
+        <tr><td>$f \cdot g$（product rule）</td><td>−1</td><td>$g^0 = 1$，分子就係導數</td></tr>
+        <tr><td>$\dfrac{f}{\sqrt{g}}$</td><td>0.5（或 <code>1÷2</code>）</td><td>$g^{3/2}$</td></tr>
+        <tr><td>$\dfrac{f}{g^2}$</td><td>2</td><td>$g^3$</td></tr>
+        <tr><td>$f \cdot g^2$</td><td>−2</td><td>$g^{-1}$，即導數 $=$ 分子 $\times\, g$</td></tr>
+        <tr><td>$f \cdot \sqrt{g}$</td><td>−0.5</td><td>$g^{1/2}$</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">$M$ 入負數用 <kbd class="kc">(−)</kbd> 掣，入分數可以用 <kbd class="kc">÷</kbd>（例如 <code>1÷2</code>）或者直接入小數。</p>
+    <h3>點睇答案</h3>
+    <p>四個輸出係分子 $N(x)$ 由 $x^3$ 到常數項嘅係數，次序固定，冇嗰項就出 0：第 1 個係 $x^3$ 嘅係數，第 2 個係 $x^2$，第 3 個係 $x$，第 4 個係常數項。</p>
+    <div class="big-eq">$$\dfrac{d}{dx}\dfrac{f}{g^M} = \dfrac{N(x)}{g^{M+1}}$$</div>
+    <p><b>程式只出分子</b>，分母要自己寫 $g^{M+1}$。如果 $f$、$g$ 有公因式，答案仲可以約。</p>
+  </section>
+
+  <section id="why">
+    <h2>原理</h2>
+    <p>將 $\dfrac{f}{g^M}$ 當作 $f \cdot g^{-M}$，用 product rule 加 chain rule：</p>
+    <div class="hand">
+      <p>$\dfrac{d}{dx}\left(f\, g^{-M}\right) = f'\, g^{-M} + f \cdot (-M) g^{-M-1}\, g'$</p>
+      <p>$= \dfrac{f'g - M f g'}{g^{M+1}}$</p>
+    </div>
+    <p>$M = 1$ 就係 quotient rule $\dfrac{f'g - fg'}{g^2}$；$M = -1$ 就係 product rule $f'g + fg'$。程式計嘅就係分子 $f'g - M f g'$。$f' = 2Ax + B$、$g' = 2Dx + X$，展開：</p>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>項</th><th>係數</th></tr></thead>
+      <tbody>
+        <tr><td>$x^3$</td><td>$2AD(1 - M)$</td></tr>
+        <tr><td>$x^2$</td><td>$(2 - M)AX + (1 - 2M)BD$</td></tr>
+        <tr><td>$x$</td><td>$2AY + BX - M(BX + 2CD)$</td></tr>
+        <tr><td>常數</td><td>$BY - MCX$</td></tr>
+      </tbody>
+    </table></div>
+    <p>呢四個式就係程式後四組。用嚟對答案嘅方法：自己手算完，將分子展開成 $x^3, x^2, x, 1$ 嘅係數，同程式逐個對。</p>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>每題先自己諗吓點入，再撳「點樣入」對答案。計數機畫面可以撳 <kbd class="kc kc-exe">EXE</kbd> 一步步行。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>入 $M$ 同 $f$、$g$ 嘅係數，可以入整數、小數或者分數（例如 <code>1/2</code>）。網頁會跟住程式一句句計，同計數機出一樣嘅數。</p>
+    <p class="grow-lab">指數 $M$</p>
+    <div class="grow one" id="gridM"></div>
+    <p class="grow-lab">$f = Ax^2 + Bx + C$</p>
+    <div class="grow" id="gridF"></div>
+    <p class="grow-lab">$g = Dx^2 + Xx + Y$</p>
+    <div class="grow" id="gridG"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>Product rule 嘅 M 入咩</dt>
+      <dd>$f \cdot g$ 要入 $M = -1$，唔係 1。入 1 出嘅係 quotient rule $\dfrac{f}{g}$ 嘅分子。$M = -1$ 嗰陣分母 $g^0 = 1$，所以四個輸出直接係導數 $f'g + fg'$ 嘅係數。</dd>
+      <dt>只出分子，唔好漏咗分母</dt>
+      <dd>導數 $=$ 分子 $\div\ g^{M+1}$。$\dfrac{f}{g}$ 嘅分母係 $g^2$（唔係 $g$）；$\dfrac{f}{\sqrt{g}}$ 嘅分母係 $g^{3/2} = (\sqrt{g})^3$。</dd>
+      <dt>輸入次序</dt>
+      <dd>第一個入 $M$，然後先係 $f$ 嘅 $A, B, C$，再係 $g$ 嘅 $D, X, Y$。$g$ 嘅 $x$ 項係 $X$ 唔係 $B$。見到 <b>M?</b>、<b>A?</b>…<b>Y?</b> 提示就照提示入。</dd>
+      <dt>分母唔係 $g$ 本身而係 $g$ 嘅冪</dt>
+      <dd>$\dfrac{f}{(x-2)^3}$ 入 $g = x - 2$（$D = 0$、$X = 1$、$Y = -2$）、$M = 3$，分母 $g^{4}$ 係 $(x-2)^4$。要約 $f$ 同 $g$ 嘅公因式就要手做。</dd>
+      <dt>出 Math ERROR</dt>
+      <dd>程式冇除法同開方，正常入數唔會出 Math ERROR。除非入嘅數大到計數機表示唔到（超過 $10^{100}$），先檢查有冇多撳咗位。</dd>
+      <dt>$M$ 係分數，$g$ 係負數</dt>
+      <dd>程式照出分子，但 $\sqrt{g}$ 呢類式，$g < 0$ 嗰度函數本身未定義，導數都冇意思，答案只喺 $g > 0$ 嗰度有效。</dd>
+      <dt>第一個輸出係 0</dt>
+      <dd>正常。分子冇 $x^3$ 項（例如 $M = 1$ 同 $A = 0$，或者 $D = 0$）就出 0。四個輸出一定出齊，由 $x^3$ 排落去。</dd>
+      <dt>答案係小數</dt>
+      <dd>$M$ 或者係數入咗小數或者分數嘅話，輸出可能係小數，例如 $0.5$ 自己化返做 $\tfrac{1}{2}$。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰句睇吓邊個鍵撳錯。最常見係 $X$ 同 $Y$ 嘅位置撳錯，或者少咗 <kbd class="kc kc-exe">EXE</kbd> 嘅「:」。</dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/" aria-current="page">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

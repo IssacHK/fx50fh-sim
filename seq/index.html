@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2f35">
+<title>數列最少 n｜fx-50FH II 模擬器</title>
+<meta name="description" content="fx-50FH II 程式：等差數列、等比數列「首 n 項之和超過 K，求最少 n」，直接出 n 同 Sₙ，用嚟對答案。61 步 COMP 程式，逐組入程式、中英對照例題、自己試。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--LOCUS_CSS-->
+<style>
+.hero-art .bar { fill: #9aa1ab; opacity: 0.4; }
+.hero-art .kline { stroke: #e3a63c; stroke-width: 4; stroke-dasharray: 14 10; opacity: 0.7; }
+.grow-lab { margin: 12px 0 6px; font-weight: 700; }
+.grow { display: grid; gap: 8px; max-width: 520px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell input { font: 600 17px var(--mono); padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); width: 100%; text-align: center; }
+.cell input:focus { border-color: var(--pen); outline: none; }
+.cell input.bad { border-color: var(--err); }
+.gh { font-size: 13px; color: var(--muted); text-align: center; }
+.num { font-family: var(--mono); white-space: nowrap; }
+.res-big { font-size: 18px; margin-bottom: 8px; }
+.order { border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.order th, .order td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.order td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.order tr.out td { color: var(--pen); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="bar" x="400" y="290" width="40" height="60"/><rect class="bar" x="460" y="210" width="40" height="140"/><rect class="bar" x="520" y="60" width="40" height="290"/><line class="kline" x1="300" y1="130" x2="600" y2="130"/></svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="back" href="/">fx-50FH II 模擬器</a>
+      <h1>數列最少 n</h1>
+      <p class="hero-sub">fx-50FH II COMP 程式，<span data-total>61</span> 步</p>
+      <p class="lede">等差或者等比數列，首 $n$ 項之和 $S_n$ 幾時先超過 $K$？入首項、公差、公比同 $K$，直接出最少 $n$ 同 $S_n$。</p>
+      <p class="hero-actions">
+        <a class="btn btn-ink" href="#enter">開始入程式</a>
+        <a class="btn btn-ghost" href="#use">睇點用</a>
+        <a class="btn btn-ghost" href="/?p=seq" data-sim>喺模擬器試</a>
+      </p>
+    </div>
+    <figure class="device hero-device" aria-label="示範：等比數列首 n 項之和">
+      <div class="lcd" id="heroLcd">
+        <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+        <div class="lcd-top">Prog 1</div>
+        <div class="lcd-bot"></div>
+      </div>
+      <figcaption id="heroCap">a = 3，r = 2，S 超過 1000</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap tabs-inner">
+    <a href="#prep">入之前</a>
+    <a href="#enter">入程式</a>
+    <a href="#use">點用</a>
+    <a href="#examples">例題</a>
+    <a href="#why">原理</a>
+    <a href="#try">自己試</a>
+    <a href="#trouble">出事點算</a>
+    <a href="/">模擬器</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="prep">
+    <h2>入之前</h2>
+    <p>DSE 卷一成日問「求最少 $n$，使 $S_n > K$」，標準做法係用 $S_n$ 公式列不等式，再用對數（等比）或者二次不等式（等差）。呢個程式幫你<b>對答案</b>：卷一要寫步驟，淨抄答案唔夠分。卷二 MC 可以直接快手驗。</p>
+    <p class="note">剩餘位數要有 <span data-total>61</span> 或以上。</p>
+    <ol class="steps">
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位。</p></li>
+      <li><p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
+    </ol>
+    <h3>字母喺邊</h3>
+    <p>全部字母都係先撳 <kbd class="kc kc-alpha">ALPHA</kbd> 再撳下面呢粒鍵：</p>
+    <div class="keymap" id="keymap"></div>
+    <h3>符號喺邊</h3>
+    <p>入程式時撳 <kbd class="kc kc-prog">Prog</kbd> 會彈出符號選單，用 <kbd class="kc">▶</kbd> 揭頁。呢個程式多咗迴圈指令 <code>While</code>（當…就重複）同 <code>WhileEnd</code>，喺選單第 5 頁：</p>
+    <div class="scroll"><table class="sym">
+      <thead><tr><th>符號</th><th>撳法</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>?</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">1</kbd></td><td>叫你輸入數字</td></tr>
+        <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
+        <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
+        <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
+        <tr><td>≤</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">4</kbd></td><td>細於或等於（第 3 頁）</td></tr>
+        <tr><td>While</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>條件成立就重複做，直到 WhileEnd</td></tr>
+        <tr><td>WhileEnd</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>迴圈尾，跳返去 While 再check</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">While 同 WhileEnd 後面都要 <code>:</code>（即 <kbd class="kc kc-exe">EXE</kbd>）分隔。</p>
+  </section>
+
+  <section id="enter">
+    <h2>入程式</h2>
+    <p>程式分成 6 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <div class="progress" aria-live="polite">
+      <div class="progress-bar"><span id="progBar"></span></div>
+      <p id="progText">0 / 6 組</p>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="resetProg" type="button">清除進度</button>
+      <a class="btn btn-ink" href="/?p=seq" data-sim>放入模擬器試</a>
+    </div>
+    <ol class="lines" id="lines"></ol>
+    <details class="listing">
+      <summary>睇成個程式（文字版）</summary>
+      <pre id="fullListing"></pre>
+    </details>
+  </section>
+
+  <section id="use">
+    <h2>點用</h2>
+    <p>撳 <kbd class="kc kc-prog">Prog</kbd> 再撳放程式嗰個位，順序入 4 個數：</p>
+    <div class="scroll"><table class="order">
+      <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
+      <tbody>
+        <tr><td>A?</td><td>首項 $a$</td></tr>
+        <tr><td>D?</td><td>公差 $d$（等比數列入 <b>0</b>）</td></tr>
+        <tr><td>B?</td><td>公比 $r$（等差數列入 <b>1</b>）</td></tr>
+        <tr><td>C?</td><td>目標 $K$</td></tr>
+        <tr class="out"><td>Disp</td><td>最少 $n$，使 $S_n > K$</td></tr>
+        <tr class="out"><td>完</td><td>嗰個 $S_n$</td></tr>
+      </tbody>
+    </table></div>
+    <p>第 $n$ 項係 $T_n = (a + (n-1)d)\,r^{n-1}$，所以一條式包晒兩種數列：</p>
+    <p>等差數列入 $a,\ d,\ 1,\ K$；等比數列入 $a,\ 0,\ r,\ K$。</p>
+    <p class="note">次序係 A?、<b>D?</b>、B?、C?，公差喺公比前面。唔好淨係撳 EXE，畫面會顯示住上一次入咗嘅數。</p>
+  </section>
+
+  <section id="examples">
+    <h2>例題</h2>
+    <p>每題先自己諗吓點入，再撳「點樣入」對答案，畫面可以撳 <kbd class="kc kc-exe">EXE</kbd> 一步步行。答案有埋手算做法：卷一要寫嘅係手算，程式只係驗。</p>
+    <div id="exlist"></div>
+  </section>
+
+  <section id="why">
+    <h2>點解咁計得</h2>
+    <p>$X$ 數第幾項，$Y$ 儲住 $S_n$。每轉迴圈 $X$ 加 1，再將第 $X$ 項 $(a + (X-1)d)\,r^{X-1}$ 加入 $Y$。<code>Y≤C</code> 一旦唔成立，即係 $S_n > K$，迴圈停，出 $X$ 同 $Y$。</p>
+    <p>$r = 1$ 係等差，$d = 0$ 係等比，所以同一個程式兩樣都做到。</p>
+    <p>程式冇用公式，而係一項項加，所以唔使處理對數，代價係 $n$ 大就慢。</p>
+  </section>
+
+  <section id="try">
+    <h2>自己試</h2>
+    <p>可以入整數、小數或者分數（例如 <code>1/2</code>）。網頁會跟住程式一句句計，同計數機出一樣嘅數。</p>
+    <div id="grid"></div>
+    <div class="try-out">
+      <div>
+        <div class="device">
+          <div class="lcd" id="tryLcd">
+            <div class="lcd-ind"><span data-ind="disp">Disp</span></div>
+            <div class="lcd-top"></div>
+            <div class="lcd-bot"></div>
+          </div>
+          <div class="device-keys">
+            <button class="kc kc-exe big" type="button" data-act="exe">EXE</button>
+            <button class="kc big" type="button" data-act="restart">由頭再嚟</button>
+          </div>
+        </div>
+        <p class="note" id="tryHint" aria-live="polite"></p>
+      </div>
+      <div class="try-result" id="tryResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <h2>出事點算</h2>
+    <dl class="faq">
+      <dt>計數機一直轉，冇答案</dt>
+      <dd>$S_n$ 永遠超唔過 $K$，迴圈就永遠唔停。例如收斂等比數列（$|r| < 1$）嘅 $K \ge S_\infty$，或者每項都係負數、$S_n$ 愈加愈細。撳 <kbd class="kc">AC</kbd> 停。$|r| < 1$ 嘅等比數列，$S_n$ 最多去到 $\dfrac{a}{1-r}$。</dd>
+      <dt>題目問「$S_n < K$」或者數列係負數</dt>
+      <dd>程式淨係識 $S_n > K$。$S_n < K$ 即係 $-S_n > -K$，所以入 $-a,\ -d,\ r,\ -K$，出嚟嘅 $n$ 照用，$S_n$ 加返負號。例 4 就係。</dd>
+      <dt>出 0 同 0</dt>
+      <dd>$K < 0$ 嘅話迴圈一次都唔做就停。$K$ 要入正數，用上面嘅正負號技巧。</dd>
+      <dt>只計和，唔計單一項</dt>
+      <dd>程式只管 $S_n$。求最少 $n$ 使 $T_n > K$ 呢類題唔適用，要自己列式。</dd>
+      <dt>$n$ 好大，等好耐</dt>
+      <dd>迴圈一項項加，真機 $n$ 去到幾百、幾千要等幾秒，用對數手算仲快。</dd>
+      <dt>行程式時出 Syntax ERROR</dt>
+      <dd>撳 <kbd class="kc">◀</kbd> 或 <kbd class="kc">▶</kbd> 跳返去出錯位置，對返上面嗰組。最常見係 ≤ 揀錯咗 &lt;，或者漏咗 WhileEnd。</dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p class="foot-home"><a href="/">返 fx-50FH II 模擬器</a></p>
+  <div class="foot-cols">
+    <div class="foot-grp"><p class="foot-lab"><b>Core</b>DSE 數學必修部分</p><p class="foot-links"><a href="/locus/">軌跡</a><a href="/poly/">多項式除法＋二次／三次方程</a><a href="/simul/">聯立方程</a><a href="/tri/">三角形四心</a><a href="/tangent/">切線</a><a href="/circle3/">三點圓</a><a href="/ptline/">點與線</a><a href="/sss/">解三角形</a><a href="/seq/" aria-current="page">數列</a><a href="/area/">面積比例</a></p></div>
+    <div class="foot-grp"><p class="foot-lab"><b>M2</b>單元二</p><p class="foot-links"><a href="/elim/">消元、行列式＋向量積</a><a href="/deriv/">導數分子</a></p></div>
+  </div>
+  <p>程式由 Claude 編寫；Issac 提供意見、程式運行邏輯同真機測試。</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
