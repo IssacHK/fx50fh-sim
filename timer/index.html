@@ -61,6 +61,18 @@ h2 { font-size: 19px; font-weight: 700; margin: 32px 0 10px; }
 .chips li { font-size: 15px; padding: 4px 10px 4px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); border-left: 4px solid var(--c); }
 .rule { color: var(--muted); font-size: 14.5px; margin: 9px 0 0; }
 .chips span { font-family: var(--mono); color: var(--muted); font-size: 14px; margin-left: 4px; }
+.pgrp { margin: 12px 0 0; }
+.plab2 { color: var(--muted); font-size: 14.5px; margin: 0 0 6px; }
+.pks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 6px; border: 0; border-left: 4px solid var(--c); border-radius: 8px; background: rgba(255, 255, 255, 0.07); color: var(--ink); font-size: 15.5px; padding: 8px 12px 8px 9px; min-height: 44px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pick span { font-family: var(--mono); color: var(--muted); font-size: 14px; }
+.pick i { font-style: normal; font-weight: 900; font-size: 13px; background: var(--light-ink); color: var(--light); border-radius: 999px; min-width: 22px; height: 22px; display: inline-grid; place-items: center; }
+.pick.on { background: var(--light); color: var(--light-ink); font-weight: 700; }
+.pick.on span { color: #4a4f58; }
+.psum { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin: 16px 0 10px; min-height: 40px; }
+.psum p { margin: 0; font-size: 17px; line-height: 1.5; }
+.psum p.none { color: var(--muted); font-size: 15px; }
+.pgo { display: block; width: 100%; margin-top: 14px; min-height: 58px; font-size: 19px; font-weight: 900; }
 .go { display: block; width: 100%; margin-top: 18px; min-height: 66px; font-size: 22px; font-weight: 900; border-radius: 14px; }
 .sets { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center; }
 .sw { display: inline-flex; gap: 9px; align-items: center; font-size: 17px; cursor: pointer; }
@@ -120,7 +132,9 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 .run { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto auto; grid-template-areas: "bar" "face" "info" "prog" "ctl";
   padding: calc(8px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); }
 .bar { grid-area: bar; display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); min-height: 38px; min-width: 0; }
-.bar .crumb { padding: 4px 0; }
+.bar .crumb { padding: 4px 0; white-space: nowrap; flex: none; }
+.bar .segno, .bar .wl { flex: none; }
+@media (max-width: 480px) { .bar { gap: 8px; } .bar .cl { display: none; } .bar .crumb { padding: 4px 8px 4px 0; font-size: 20px; line-height: 1; } .bar .segno { font-size: 13.5px; } .wl { padding: 5px 9px 5px 22px; } .wl::before { left: 9px; } }
 .bar .mname { color: var(--ink); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .bar .segno { margin-right: auto; white-space: nowrap; }
 .wl { appearance: none; -webkit-appearance: none; border: 1px solid rgba(255, 255, 255, 0.18); background: none; border-radius: 999px; padding: 5px 11px 5px 24px; font-size: 13px; color: var(--muted); position: relative; white-space: nowrap; cursor: pointer; }
@@ -249,12 +263,31 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   if (!S.modes.length) S.modes = [preset('p2')];
   if (!Array.isArray(S.seeded)) S.seeded = ['p2'];
   if (S.seeded.indexOf('p1') < 0) { S.modes.unshift(preset('p1')); S.seeded.push('p1'); }
+  if (!S.practice || !Array.isArray(S.practice.picks)) S.practice = { picks: [], carry: 'none' };
+  if (S.practice.carry !== 'next' && S.practice.carry !== 'last' && S.practice.carry !== 'none') S.practice.carry = 'none';
   S.modes.forEach(function (m) {
     if (m.carry !== 'next' && m.carry !== 'last' && m.carry !== 'none') m.carry = oldCarry === false ? 'none' : 'next';
     m.segs.forEach(function (g) { if (typeof g.tgt !== 'number') g.tgt = null; });
   });
   if (!S.modes.some(function (m) { return m.id === S.sel; })) S.sel = S.modes[0].id;
   function saveS() { write(KEY, S); }
+  // drop picked sections whose mode or section is gone
+  function cleanPicks() {
+    var seen = {}, out = S.practice.picks.filter(function (p) {
+      var m = S.modes.filter(function (x) { return x.id === p.mid; })[0], k = p.mid + '|' + p.i;
+      if (!m || typeof p.i !== 'number' || !m.segs[p.i] || seen[k]) return false;
+      seen[k] = 1;
+      return true;
+    });
+    if (out.length !== S.practice.picks.length) { S.practice.picks = out; saveS(); }
+  }
+  function practiceSegs() {
+    cleanPicks();
+    return S.practice.picks.map(function (p) {
+      var g = S.modes.filter(function (x) { return x.id === p.mid; })[0].segs[p.i];
+      return { name: g.name, sec: g.sec, tgt: g.tgt != null ? g.tgt : null };
+    });
+  }
   var sess = read(SKEY);
   if (sess && sess.segs && sess.segs.length) {
     if (sess.carry === true) sess.carry = 'next';
@@ -263,6 +296,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     sess.segs.forEach(function (g) { if (typeof g.tgt !== 'number') g.tgt = null; });
     if (typeof sess.tgtAt !== 'number') sess.tgtAt = -1;
   }
+  cleanPicks();
   saveS();
   function saveSess() { write(SKEY, sess); }
 
@@ -464,10 +498,10 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     var b = $('#wl');
     if (!b) return;
     var t, c;
-    if (!('wakeLock' in navigator)) { t = '呢個瀏覽器唔支援常亮'; c = 'off'; }
+    if (!('wakeLock' in navigator)) { t = '唔支援常亮'; c = 'off'; }
     else if (wl) { t = '螢幕常亮'; c = 'on'; }
-    else if (wantWL()) { t = '撳一下保持常亮'; c = 'off'; }
-    else { t = '螢幕常亮（開始後）'; c = ''; }
+    else if (wantWL()) { t = '撳一下常亮'; c = 'off'; }
+    else { t = '常亮（開始後）'; c = ''; }
     if (b.textContent !== t) b.textContent = t;
     b.className = 'wl ' + c;
   }
@@ -577,12 +611,37 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     });
     h += '</div><button type="button" class="key ghost" data-act="new">＋ 新增模式</button>' +
       '<button type="button" class="key light go" data-act="start">開始 ' + esc(cur.name) + '</button>' +
+      practiceHtml() +
       '<h2>提示</h2><div class="sets">' +
       sw('sound', '響聲') + sw('vib', '震動') + sw('flash', '閃色') +
       '<button type="button" class="key small" data-act="test">試吓提示</button></div>' +
       '<p class="note">響聲喺 iPhone 靜音模式都會響，記得較大音量。iPhone 嘅 Safari 唔畀網頁自己震，所以時間到嗰下淨係有聲同閃色，撳「做完呢段」嗰下先會震；iPad 冇震動。</p>' +
       '<h2>記錄</h2>' + histHtml() + '</div>';
     app.innerHTML = h;
+  }
+  function practiceHtml() {
+    var segs = practiceSegs(), tot = segs.reduce(function (t, g) { return t + g.sec; }, 0), none = !segs.length;
+    var h = '<h2>分段操卷</h2><p class="note">揀幾段連住做，例如 A1＋B，或者 A1＋MC 頭 15 條。撳邊段就揀邊段，跟你撳嘅次序做。</p>';
+    S.modes.forEach(function (m) {
+      h += '<div class="pgrp"><div class="plab2">' + esc(m.name) + '</div><div class="pks">';
+      m.segs.forEach(function (g, i) {
+        var at = -1;
+        S.practice.picks.forEach(function (p, k) { if (p.mid === m.id && p.i === i) at = k; });
+        h += '<button type="button" class="pick' + (at >= 0 ? ' on' : '') + '" style="--c:' + col(i) + '" aria-pressed="' + (at >= 0) + '" data-act="pick" data-id="' + esc(m.id) + '" data-i="' + i + '">' +
+          (at >= 0 ? '<i>' + (at + 1) + '</i>' : '') + esc(g.name) + '<span>' + fmtMin(g.sec * 1000, '分') + (g.tgt != null ? '（目標 ' + secText(g.tgt) + '）' : '') + '</span></button>';
+      });
+      h += '</div></div>';
+    });
+    h += '<div class="psum" id="psum">' + (none ? '<p class="none">未揀。撳上面嘅段落就會加入。</p>'
+      : '<p>今次做：' + segs.map(function (g) { return esc(g.name); }).join(' → ') + '，共 ' + fmtMin(tot * 1000, '分鐘') + '</p>') +
+      '<button type="button" class="key small ghost" data-act="pclear"' + (none ? ' disabled' : '') + '>清除</button></div>' +
+      '<div class="choice">' +
+      carryOpt({ carry: S.practice.carry }, 'next', '撥去下一段', '份卷總時間固定，慳落嘅時間畀下一段。', 'pcarry') +
+      carryOpt({ carry: S.practice.carry }, 'last', '全部留畀最後一段', '前面每段最多用自己嘅時間，慳落嘅全部畀最後一段。', 'pcarry') +
+      carryOpt({ carry: S.practice.carry }, 'none', '唔撥，每段獨立計', '每段由開始計足自己嘅時間，早做完就早完。', 'pcarry') + '</div>' +
+      '<button type="button" class="key light pgo" data-act="pstart"' + (none ? ' disabled' : '') + '>開始分段操卷</button>' +
+      '<div class="row"><button type="button" class="key ghost" data-act="psave"' + (none ? ' disabled' : '') + '>存做模式</button></div>';
+    return h;
   }
   function ruleText(m) {
     if (m.carry === 'last') return '慳落嘅時間：全部留畀 ' + esc(m.segs[m.segs.length - 1].name);
@@ -619,8 +678,8 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     app.innerHTML = h + '</div>';
     editTotal();
   }
-  function carryOpt(d, v, title, small) {
-    return '<label><input type="radio" name="ecarry" value="' + v + '"' + (d.carry === v ? ' checked' : '') + '><b>' + title + '</b><small>' + small + '</small></label>';
+  function carryOpt(d, v, title, small, nm) {
+    return '<label><input type="radio" name="' + (nm || 'ecarry') + '" value="' + v + '"' + (d.carry === v ? ' checked' : '') + '><b>' + title + '</b><small>' + small + '</small></label>';
   }
   function syncDraft() {
     var n = $('#eName');
@@ -678,7 +737,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   function renderRun() {
     var s = sess, ready = s.state === 'ready';
     var h = '<div class="run" id="run" data-state="' + s.state + '">' +
-      '<header class="bar"><a class="crumb" href="/">‹ 計數機</a><span class="mname">' + esc(s.name) + '</span><span class="segno" id="segno"></span><button type="button" class="wl" id="wl" data-act="wl"></button></header>' +
+      '<header class="bar"><a class="crumb" href="/" aria-label="返計數機">‹<span class="cl"> 計數機</span></a><span class="mname">' + esc(s.name) + '</span><span class="segno" id="segno"></span><button type="button" class="wl" id="wl" data-act="wl"></button></header>' +
       '<section class="face"><h2 class="sname" id="sname"></h2><div class="big" id="segRem"></div><p class="sub" id="segSub"></p><p class="tgtline" id="segTgt" hidden></p>' +
       '<p class="tag" id="pausedTag"' + (s.state === 'pause' ? '' : ' hidden') + '>已暫停</p><p class="hint" id="hint" hidden></p></section>' +
       '<section class="info"><div class="cell"><span class="lab">成份卷仲剩</span><b id="totRem"></b></div><div class="cell"><span class="lab">下一段</span><b id="next"></b></div></section>' +
@@ -841,6 +900,25 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     else if (a === 'edit') { e.stopPropagation(); openEdit(S.modes.filter(function (m) { return m.id === id; })[0]); }
     else if (a === 'new') openEdit(null);
     else if (a === 'start') { sess = newSess(selMode()); startSess(); }
+    else if (a === 'pick') {
+      var pi = -1;
+      S.practice.picks.forEach(function (p, k) { if (p.mid === id && p.i === i) pi = k; });
+      if (pi >= 0) S.practice.picks.splice(pi, 1); else S.practice.picks.push({ mid: id, i: i });
+      saveS(); render();
+    }
+    else if (a === 'pclear') { S.practice.picks = []; saveS(); render(); }
+    else if (a === 'pstart') {
+      var ps = practiceSegs();
+      if (!ps.length) return;
+      sess = newSess({ id: 'custom', name: '分段：' + ps.map(function (g) { return g.name; }).join('＋'), carry: S.practice.carry, segs: ps });
+      startSess();
+    }
+    else if (a === 'psave') {
+      var qs = practiceSegs();
+      if (!qs.length) return;
+      draft = { id: 'm' + now().toString(36), isNew: true, preset: false, name: qs.map(function (g) { return g.name; }).join('＋'), carry: S.practice.carry, segs: qs.map(draftSeg) };
+      go('edit');
+    }
     else if (a === 'go') startSess();
     else if (a === 'test') { audioUnlock(); alertNow(false); }
     else if (a === 'wl') { acquireWL(); if (!wantWL() && 'wakeLock' in navigator) toast('開始計時之後，螢幕會保持常亮'); }
@@ -892,6 +970,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     var t = e.target, k = t.getAttribute('data-set');
     if (k) { S.set[k] = t.checked; saveS(); if (k === 'sound' && t.checked) audioUnlock(); }
     else if (t.name === 'ecarry' && draft) draft.carry = t.value;
+    else if (t.name === 'pcarry') { S.practice.carry = t.value; saveS(); }
   });
   document.addEventListener('input', function (e) { if (view === 'edit' && e.target.classList.contains('inp')) { editTotal(); $('#eErr').textContent = ''; } });
   document.addEventListener('pointerdown', function () { audioUnlock(); if (wantWL() && !wl) acquireWL(); }, true);
