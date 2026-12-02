@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DSE 計時">
 <title>DSE 分段計時器｜fx-50FH II 模擬器</title>
-<meta name="description" content="DSE 數學分段計時器：Math P2 75 分鐘分四段，時間到自動轉段，有響聲、閃色提示；記錄每段實際用時，同之前幾次比較。iPhone、iPad Safari 用得。">
+<meta name="description" content="DSE 數學分段計時器：Math P1 135 分鐘（A1／A2／B，早做完慳落嘅時間全部留畀 B）同 Math P2 75 分鐘分四段，時間到自動轉段，有響聲、閃色提示；記錄每段實際用時，同之前幾次比較。iPhone、iPad Safari 用得。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -59,6 +59,7 @@ h2 { font-size: 19px; font-weight: 700; margin: 32px 0 10px; }
 .mtot { color: var(--muted); font-size: 15px; margin-right: auto; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 0; padding: 0; }
 .chips li { font-size: 15px; padding: 4px 10px 4px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); border-left: 4px solid var(--c); }
+.rule { color: var(--muted); font-size: 14.5px; margin: 9px 0 0; }
 .chips span { font-family: var(--mono); color: var(--muted); font-size: 14px; margin-left: 4px; }
 .go { display: block; width: 100%; margin-top: 18px; min-height: 66px; font-size: 22px; font-weight: 900; border-radius: 14px; }
 .sets { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center; }
@@ -95,6 +96,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 .sumt { font-size: 16px; margin-top: 18px; }
 .sumt td, .sumt th { padding: 11px 7px; }
 .sumt td b { font-size: 16px; }
+.sumt th small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; margin: 2px 0 0 18px; line-height: 1.4; }
 .sumt tbody th { white-space: normal; }
 @media (min-width: 560px) { .sumt { font-size: 17px; } .sumt td, .sumt th { padding: 11px 12px; } .sumt td b { font-size: 18px; } }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 8px; }
@@ -102,9 +104,13 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 .fld { display: grid; gap: 6px; margin: 8px 0; }
 .fld span { color: var(--muted); font-size: 14.5px; }
 .inp { background: #121418; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 10px 12px; font-size: 17px; min-height: 48px; width: 100%; min-width: 0; }
-.segs { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
-.segs li { display: grid; grid-template-columns: minmax(0, 1fr) 5.4em auto auto auto; gap: 6px; align-items: center; border-left: 4px solid var(--c); padding-left: 8px; }
-.segs .t { text-align: right; font-family: var(--mono); }
+.segs { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 14px; }
+.segs li { display: grid; gap: 6px; border-left: 4px solid var(--c); padding-left: 8px; }
+.segs .l1 { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; align-items: center; }
+.segs .l2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.segs .l2 label { display: grid; gap: 3px; min-width: 0; }
+.segs .l2 label span { color: var(--muted); font-size: 13.5px; }
+.segs .t, .segs .g { text-align: right; font-family: var(--mono); }
 .segs .key.small { padding: 6px 10px; min-width: 40px; }
 .tot { font-size: 17px; margin: 14px 0 0; }
 .tot b { font-family: var(--mono); }
@@ -129,6 +135,8 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 .big.warn { color: var(--gold); }
 .sub { margin: 0; color: var(--muted); font-size: clamp(15px, 3.7vw, 21px); line-height: 1.5; }
 .sub .bank { color: var(--green); white-space: nowrap; }
+.tgtline { margin: 6px 0 0; font-weight: 700; font-size: clamp(17px, 4.4vw, 25px); line-height: 1.4; color: var(--green); }
+.tgtline.over { color: var(--gold); }
 .tag { align-self: flex-start; margin: 10px 0 0; padding: 4px 12px; border-radius: 8px; background: var(--gold); color: #1f1606; font-weight: 700; font-size: 16px; }
 .run[data-state="pause"] .big, .run[data-state="pause"] .sname { opacity: 0.45; }
 .info { grid-area: info; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 10px 0 14px; }
@@ -142,6 +150,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 .prog { grid-area: prog; margin: 0 0 16px; }
 .track { position: relative; display: flex; gap: 3px; height: 20px; }
 .pseg { position: relative; flex-basis: 0; min-width: 4px; border-radius: 5px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.pseg .tm { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: 0.9; box-shadow: 0 0 0 1px rgba(18, 20, 24, 0.45); }
 .pseg .fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--c); }
 .pseg.done .fill { opacity: 0.4; }
 .pseg.cur { box-shadow: 0 0 0 2px var(--c); }
@@ -174,6 +183,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   .big { font-size: min(21vw, 27vh); }
   .big.long { font-size: min(17vw, 22vh); }
   .sub { font-size: 15px; }
+  .tgtline { font-size: 16px; margin-top: 2px; }
   .info { margin: 2px 0 8px; gap: 10px; }
   .cell { padding: 6px 12px 8px; }
   .cell .lab { font-size: 13px; }
@@ -189,6 +199,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 /* overlays */
 #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 50; }
 #flash.go { animation: flash 0.55s ease-in-out 4; }
+#flash.go1 { animation: flash 0.55s ease-in-out 1; }
 @keyframes flash { 0%, 100% { opacity: 0; } 45% { opacity: 0.85; } }
 #toast { position: fixed; left: 14px; right: 14px; margin: 0 auto; width: max-content; top: calc(10px + env(safe-area-inset-top)); background: var(--light); color: var(--light-ink); border-radius: 12px; padding: 8px 8px 8px 16px; display: flex; gap: 12px; align-items: center; font-size: 16px; font-weight: 500; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); z-index: 60; max-width: calc(100% - 28px); min-height: 48px; }
 #toast span { padding-right: 8px; min-width: 0; }
@@ -197,7 +208,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 #modal .box { background: var(--panel); border-radius: 16px; padding: 22px; max-width: 440px; width: 100%; }
 #modal p { font-size: 18px; line-height: 1.6; margin: 0 0 4px; }
 @media (prefers-reduced-motion: reduce) {
-  #flash.go { animation: flash 1.8s ease-in-out 1; }
+  #flash.go, #flash.go1 { animation: flash 1.8s ease-in-out 1; }
   .key:active { transform: none; }
 }
 </style>
@@ -212,8 +223,10 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   'use strict';
   var KEY = 'fx50fh.timer.v1', SKEY = 'fx50fh.timer.session.v1';
   var COLORS = ['#9fc08a', '#8eaaff', '#e3a63c', '#ee7086'];
-  function preset() {
-    return { id: 'p2', preset: true, name: 'Math P2', segs: [
+  function preset(id) {
+    if (id === 'p1') return { id: 'p1', preset: true, name: 'Math P1', carry: 'last', segs: [
+      { name: 'A1', sec: 1800, tgt: 1200 }, { name: 'A2', sec: 2700, tgt: 2400 }, { name: 'B', sec: 3600 }] };
+    return { id: 'p2', preset: true, name: 'Math P2', carry: 'next', segs: [
       { name: 'Q1–15', sec: 720 }, { name: 'Q16–30', sec: 1500 }, { name: 'Q31–45', sec: 1800 }, { name: 'Check', sec: 480 }] };
   }
   var app = document.getElementById('app');
@@ -228,13 +241,29 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
 
   // ---------- stored settings, modes and records ----------
   var S = read(KEY);
-  if (!S || !Array.isArray(S.modes)) S = { modes: [preset()], sel: 'p2', set: {}, hist: [] };
-  S.set = Object.assign({ sound: true, vib: true, flash: true, carry: true }, S.set || {});
+  if (!S || !Array.isArray(S.modes)) S = { modes: [preset('p1'), preset('p2')], sel: 'p1', set: {}, hist: [], seeded: ['p1', 'p2'] };
+  S.set = Object.assign({ sound: true, vib: true, flash: true }, S.set || {});
+  var oldCarry = S.set.carry;
+  delete S.set.carry;
   if (!Array.isArray(S.hist)) S.hist = [];
-  if (!S.modes.length) S.modes = [preset()];
+  if (!S.modes.length) S.modes = [preset('p2')];
+  if (!Array.isArray(S.seeded)) S.seeded = ['p2'];
+  if (S.seeded.indexOf('p1') < 0) { S.modes.unshift(preset('p1')); S.seeded.push('p1'); }
+  S.modes.forEach(function (m) {
+    if (m.carry !== 'next' && m.carry !== 'last' && m.carry !== 'none') m.carry = oldCarry === false ? 'none' : 'next';
+    m.segs.forEach(function (g) { if (typeof g.tgt !== 'number') g.tgt = null; });
+  });
   if (!S.modes.some(function (m) { return m.id === S.sel; })) S.sel = S.modes[0].id;
   function saveS() { write(KEY, S); }
   var sess = read(SKEY);
+  if (sess && sess.segs && sess.segs.length) {
+    if (sess.carry === true) sess.carry = 'next';
+    else if (sess.carry === false) sess.carry = 'none';
+    else if (sess.carry !== 'next' && sess.carry !== 'last' && sess.carry !== 'none') sess.carry = 'next';
+    sess.segs.forEach(function (g) { if (typeof g.tgt !== 'number') g.tgt = null; });
+    if (typeof sess.tgtAt !== 'number') sess.tgtAt = -1;
+  }
+  saveS();
   function saveSess() { write(SKEY, sess); }
 
   // ---------- time formatting ----------
@@ -264,16 +293,31 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   // ---------- session clock: everything comes from Date.now() timestamps ----------
   // accum = running time banked before the last resume; runAt = Date.now() at the last resume (null while paused).
   function newSess(m) {
-    return { mid: m.id, name: m.name, segs: m.segs.map(function (g) { return { name: g.name, ms: g.sec * 1000 }; }),
-      carry: !!S.set.carry, state: 'ready', t0: 0, accum: 0, runAt: null, cur: 0, segStart: 0, recs: [], last: 0,
+    return { mid: m.id, name: m.name, segs: m.segs.map(function (g) { return { name: g.name, ms: g.sec * 1000, tgt: g.tgt != null ? g.tgt * 1000 : null }; }),
+      carry: m.carry || 'next', tgtAt: -1, state: 'ready', t0: 0, accum: 0, runAt: null, cur: 0, segStart: 0, recs: [], last: 0,
       pauses: 0, pauseMs: 0, pauseAt: 0, pauseAdd: 0, prevState: '', hid: null };
   }
   function el(s) { return s.accum + (s.runAt != null ? now() - s.runAt : 0); }
   function cum(s, i) { var t = 0; for (var k = 0; k < i; k++) t += s.segs[k].ms; return t; }
   function total(s) { return cum(s, s.segs.length); }
-  // carry on: a section must be done by its checkpoint on the paper clock, so time saved earlier rolls on.
-  // carry off: every section gets exactly its own planned time from the moment it starts.
-  function deadline(s) { return s.carry ? cum(s, s.cur + 1) : s.segStart + s.segs[s.cur].ms; }
+  // next: a section must be done by its checkpoint on the paper clock, so time saved earlier rolls on to the next one.
+  // last: every section except the last gets its own time from the moment it starts; the last one runs to the end of the paper.
+  // none: every section gets exactly its own planned time from the moment it starts.
+  function deadline(s) {
+    if (s.carry === 'next') return cum(s, s.cur + 1);
+    if (s.carry === 'last') return s.cur < s.segs.length - 1 ? s.segStart + s.segs[s.cur].ms : total(s);
+    return s.segStart + s.segs[s.cur].ms;
+  }
+  // the time a section is compared against: its own target, or (last section of a "last" paper) whatever is left of the paper
+  function effT(list, carry) {
+    var out = list.map(function (g) { return g.tgt != null ? g.tgt : g.plan; });
+    if (carry === 'last' && list.length && list[list.length - 1].tgt == null) {
+      var T = 0, pre = 0;
+      list.forEach(function (g, i) { T += g.plan; if (i < list.length - 1) pre += out[i]; });
+      out[list.length - 1] = T - pre;
+    }
+    return out;
+  }
   function wantWL() { return !!sess && (sess.state === 'run' || sess.state === 'pause'); }
 
   function advance(how, at) {
@@ -290,8 +334,9 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     if (s.state === 'pause') { s.pauseAdd = now() - s.pauseAt; s.pauseMs += s.pauseAdd; }
     s.prevState = s.state;
     s.state = 'done';
+    var eff = effT(s.segs.map(function (g) { return { plan: g.ms, tgt: g.tgt }; }), s.carry);
     var rec = { id: 'h' + now().toString(36), at: s.t0, name: s.name, mid: s.mid, carry: s.carry,
-      segs: s.segs.map(function (g, i) { return { name: g.name, plan: g.ms, act: s.recs[i].act, how: s.recs[i].how }; }),
+      segs: s.segs.map(function (g, i) { return { name: g.name, plan: g.ms, tgt: eff[i], act: s.recs[i].act, how: s.recs[i].how }; }),
       pauses: s.pauses, pauseMs: s.pauseMs };
     S.hist.unshift(rec);
     trimHist();
@@ -307,13 +352,27 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
       while (sess.state === 'run' && deadline(sess) <= e) { lastName = sess.segs[sess.cur].name; advance('time', deadline(sess)); n++; }
       if (n) {
         undo = null;
+        tgtCheck(true);
         saveSess();
         var info = { fin: sess.state === 'done', n: n, lastName: lastName };
         if (document.hidden) pending = info; else fire(info);
         if (info.fin) { go('sum'); return; }
-      }
+      } else tgtCheck(false);
     }
     if (view === 'run') update();
+  }
+  // soft alert, once per section, when the time inside the section reaches its target
+  function tgtCheck(quiet) {
+    var s = sess;
+    if (!s || s.state !== 'run' || s.cur >= s.segs.length) return;
+    var g = s.segs[s.cur];
+    if (g.tgt == null || s.tgtAt >= s.cur || el(s) - s.segStart < g.tgt) return;
+    s.tgtAt = s.cur;
+    saveSess();
+    if (quiet || document.hidden) return;
+    if (S.set.sound) softBeep();
+    if (S.set.flash) flash('#e3a63c', true);
+    toast(g.name + ' 到咗目標 ' + fmtD(g.tgt));
   }
   function fire(info) {
     alertNow(info.fin);
@@ -345,6 +404,13 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     o.connect(g); g.connect(AC.destination);
     o.start(t); o.stop(t + d + 0.05);
   }
+  function softBeep() {
+    if (!AC) return;
+    try {
+      if (AC.state !== 'running') AC.resume().catch(function () {});
+      tone(AC.currentTime + 0.05, 660, 0.35, 0.6);
+    } catch (e) {}
+  }
   function beep(fin) {
     if (!AC) return;
     try {
@@ -368,12 +434,13 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
       for (var k = 1; k < n; k++) setTimeout(tap, k * 150);
     } catch (e) {}
   }
-  function flash(c) {
+  function flash(c, once) {
     var f = $('#flash');
     f.style.background = c;
     f.classList.remove('go');
+    f.classList.remove('go1');
     void f.offsetWidth;
-    f.classList.add('go');
+    f.classList.add(once ? 'go1' : 'go');
   }
   function alertNow(fin) {
     if (S.set.sound) beep(fin);
@@ -431,7 +498,8 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   }
 
   // ---------- records ----------
-  function gkey(r) { return r.name + '|' + r.segs.map(function (g) { return g.name + '=' + g.plan; }).join(','); }
+  function rt(g) { return g.tgt != null ? g.tgt : g.plan; }
+  function gkey(r) { return r.name + '|' + r.segs.map(function (g) { return g.name + '=' + g.plan + (g.tgt != null && g.tgt !== g.plan ? '/' + g.tgt : ''); }).join(','); }
   function groups() {
     var m = new Map();
     S.hist.forEach(function (r) { var k = gkey(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
@@ -442,25 +510,25 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     groups().forEach(function (arr) { arr.slice(0, 10).forEach(function (r) { keep.add(r.id); }); });
     S.hist = S.hist.filter(function (r) { return keep.has(r.id); }).slice(0, 80);
   }
-  function rtot(r, f) { return r.segs.reduce(function (t, g) { return t + g[f]; }, 0); }
+  function rtot(r, f) { return r.segs.reduce(function (t, g) { return t + (f === 'tgt' ? rt(g) : g[f]); }, 0); }
   function cell(act, plan, how) {
     var d = act - plan;
     return '<td><b>' + fmtD(act) + (how === 'time' ? '<i class="to" title="時間到自動轉段">⏰</i>' : '') + '</b><small class="' + diffClass(d) + '">' + diffShort(d) + '</small></td>';
   }
   function cmpTable(arr, curId) {
-    var segs = arr[0].segs, planT = rtot(arr[0], 'plan');
+    var segs = arr[0].segs, planT = rtot(arr[0], 'tgt');
     var h = '<div class="tw"><table class="cmp"><thead><tr><th>日期</th>';
-    segs.forEach(function (g) { h += '<th>' + esc(g.name) + '<small>' + fmtD(g.plan) + '</small></th>'; });
+    segs.forEach(function (g) { h += '<th>' + esc(g.name) + '<small>' + fmtD(rt(g)) + '</small></th>'; });
     h += '<th>總共<small>' + fmtD(planT) + '</small></th></tr></thead><tbody>';
     arr.forEach(function (r) {
       h += '<tr' + (r.id === curId ? ' class="me"' : '') + '><th>' + dstr(r.at) + '</th>';
-      r.segs.forEach(function (g) { h += cell(g.act, g.plan, g.how); });
+      r.segs.forEach(function (g) { h += cell(g.act, rt(g), g.how); });
       h += cell(rtot(r, 'act'), planT) + '</tr>';
     });
     h += '</tbody>';
     if (arr.length > 1) {
       h += '<tfoot><tr><th>平均</th>';
-      segs.forEach(function (g, i) { h += cell(arr.reduce(function (t, r) { return t + r.segs[i].act; }, 0) / arr.length, g.plan); });
+      segs.forEach(function (g, i) { h += cell(arr.reduce(function (t, r) { return t + r.segs[i].act; }, 0) / arr.length, rt(g)); });
       h += cell(arr.reduce(function (t, r) { return t + rtot(r, 'act'); }, 0) / arr.length, planT) + '</tr></tfoot>';
     }
     return h + '</table></div>';
@@ -473,7 +541,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
         (onlyKey ? '' : '<button type="button" class="key small ghost" data-act="clearh" data-k="' + esc(k) + '">清除</button>') + '</div>' + cmpTable(arr, curId) + '</section>';
     });
     if (!h) return '<p class="note">未有記錄。做完一份卷，每段用咗幾耐就會記喺度。</p>';
-    return h + '<p class="legend">− 快過預定　＋ 慢過預定　⏰ 時間到自動轉段</p>';
+    return h + '<p class="legend">− 快過預定／目標　＋ 慢過預定／目標　⏰ 時間到自動轉段</p>';
   }
 
   // ---------- views ----------
@@ -501,8 +569,11 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
       h += '<div class="mode' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" tabindex="0" data-act="sel" data-id="' + esc(m.id) + '">' +
         '<div class="mtop"><b>' + esc(m.name) + '</b><span class="mtot">' + fmtMin(m.segs.reduce(function (t, g) { return t + g.sec * 1000; }, 0), '分鐘') + '，' + m.segs.length + ' 段</span>' +
         '<button type="button" class="key small" data-act="edit" data-id="' + esc(m.id) + '">改</button></div><ol class="chips">';
-      m.segs.forEach(function (g, i) { h += '<li style="--c:' + col(i) + '">' + esc(g.name) + '<span>' + fmtMin(g.sec * 1000, '分') + '</span></li>'; });
-      h += '</ol></div>';
+      m.segs.forEach(function (g, i) {
+        var plus = m.carry === 'last' && i === m.segs.length - 1;
+        h += '<li style="--c:' + col(i) + '">' + esc(g.name) + '<span>' + fmtMin(g.sec * 1000, '分') + (plus ? '＋' : '') + (g.tgt != null ? '（目標 ' + secText(g.tgt) + '）' : '') + '</span></li>';
+      });
+      h += '</ol><p class="rule">' + ruleText(m) + '</p></div>';
     });
     h += '</div><button type="button" class="key ghost" data-act="new">＋ 新增模式</button>' +
       '<button type="button" class="key light go" data-act="start">開始 ' + esc(cur.name) + '</button>' +
@@ -510,34 +581,46 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
       sw('sound', '響聲') + sw('vib', '震動') + sw('flash', '閃色') +
       '<button type="button" class="key small" data-act="test">試吓提示</button></div>' +
       '<p class="note">響聲喺 iPhone 靜音模式都會響，記得較大音量。iPhone 嘅 Safari 唔畀網頁自己震，所以時間到嗰下淨係有聲同閃色，撳「做完呢段」嗰下先會震；iPad 冇震動。</p>' +
-      '<h2>早做完嘅時間</h2><div class="choice">' +
-      '<label><input type="radio" name="carry" value="1"' + (S.set.carry ? ' checked' : '') + '><b>留畀下一段</b><small>份卷總時間固定。例如 Q1–15 用咗 10 分鐘，慳落嘅 2 分鐘撥去 Q16–30（佢有 27 分鐘）；用多咗嘅段就會顯示「慢咗」。</small></label>' +
-      '<label><input type="radio" name="carry" value="0"' + (S.set.carry ? '' : ' checked') + '><b>每段獨立計</b><small>每段都由撳嗰刻起計足預定時間，早做完成份卷就早啲完。</small></label></div>' +
       '<h2>記錄</h2>' + histHtml() + '</div>';
     app.innerHTML = h;
+  }
+  function ruleText(m) {
+    if (m.carry === 'last') return '慳落嘅時間：全部留畀 ' + esc(m.segs[m.segs.length - 1].name);
+    if (m.carry === 'none') return '慳落嘅時間：唔撥，每段獨立計';
+    return '慳落嘅時間：撥去下一段';
   }
   function sw(k, label) { return '<label class="sw"><input type="checkbox" switch data-set="' + k + '"' + (S.set[k] ? ' checked' : '') + '>' + label + '</label>'; }
 
   function renderEdit() {
-    var d = draft;
+    var d = draft, nseg = d.segs.length;
     var h = '<div class="page">' +
       '<a class="crumb" href="#" data-act="ecancel">‹ 返回</a>' +
       '<h1>' + (d.isNew ? '新增模式' : '改模式') + '</h1>' +
       '<label class="fld"><span>名稱</span><input class="inp" id="eName" type="text" maxlength="30" autocomplete="off" value="' + esc(d.name) + '" placeholder="例如 Math P1"></label>' +
-      '<h2>段落</h2><p class="note">每段一個名同時間。時間可以寫 12、12.5（分鐘）或者 12:30。</p><ol class="segs">';
+      '<h2>段落</h2><p class="note">每段一個名同時間。時間可以寫 12、12.5（分鐘）或者 12:30。目標可以留空；填咗嘅話，做到呢個時間會輕輕提一下，同埋用嚟同你實際用時比較。</p><ol class="segs">';
     d.segs.forEach(function (g, i) {
-      h += '<li style="--c:' + col(i) + '"><input class="inp n" type="text" maxlength="24" autocomplete="off" aria-label="第 ' + (i + 1) + ' 段名稱" data-i="' + i + '" value="' + esc(g.name) + '" placeholder="例如 Q1–15">' +
-        '<input class="inp t" type="text" inputmode="decimal" autocomplete="off" aria-label="第 ' + (i + 1) + ' 段時間" data-i="' + i + '" value="' + esc(g.t) + '" placeholder="分鐘">' +
+      var no = '第 ' + (i + 1) + ' 段';
+      h += '<li style="--c:' + col(i) + '"><div class="l1"><input class="inp n" type="text" maxlength="24" autocomplete="off" aria-label="' + no + '名稱" data-i="' + i + '" value="' + esc(g.name) + '" placeholder="例如 Q1–15">' +
         '<button type="button" class="key small" data-act="up" data-i="' + i + '" aria-label="上移"' + (i ? '' : ' disabled') + '>↑</button>' +
-        '<button type="button" class="key small" data-act="down" data-i="' + i + '" aria-label="下移"' + (i < d.segs.length - 1 ? '' : ' disabled') + '>↓</button>' +
-        '<button type="button" class="key small" data-act="del" data-i="' + i + '" aria-label="刪除呢段"' + (d.segs.length > 1 ? '' : ' disabled') + '>✕</button></li>';
+        '<button type="button" class="key small" data-act="down" data-i="' + i + '" aria-label="下移"' + (i < nseg - 1 ? '' : ' disabled') + '>↓</button>' +
+        '<button type="button" class="key small" data-act="del" data-i="' + i + '" aria-label="刪除呢段"' + (nseg > 1 ? '' : ' disabled') + '>✕</button></div>' +
+        '<div class="l2"><label><span>時間</span><input class="inp t" type="text" inputmode="decimal" autocomplete="off" aria-label="' + no + '時間" data-i="' + i + '" value="' + esc(g.t) + '" placeholder="分鐘"></label>' +
+        '<label><span>目標（可留空）</span><input class="inp g" type="text" inputmode="decimal" autocomplete="off" aria-label="' + no + '目標" data-i="' + i + '" value="' + esc(g.g) + '" placeholder="分鐘"></label></div></li>';
     });
-    h += '</ol><button type="button" class="key ghost" data-act="addseg"' + (d.segs.length >= 20 ? ' disabled' : '') + '>＋ 加一段</button>' +
-      '<p class="tot">總共 <b id="eTot"></b></p><p class="err" id="eErr" role="alert"></p>' +
+    h += '</ol><button type="button" class="key ghost" data-act="addseg"' + (nseg >= 20 ? ' disabled' : '') + '>＋ 加一段</button>' +
+      '<p class="tot">總共 <b id="eTot"></b></p>' +
+      '<h2>慳落嘅時間</h2><div class="choice">' +
+      carryOpt(d, 'next', '撥去下一段', '份卷總時間固定，慳落嘅時間畀下一段。') +
+      carryOpt(d, 'last', '全部留畀最後一段', '前面每段最多用自己嘅時間，慳落嘅全部畀最後一段。') +
+      carryOpt(d, 'none', '唔撥', '每段由開始計足自己嘅時間，早做完成份卷就早完。') + '</div>' +
+      '<p class="err" id="eErr" role="alert"></p>' +
       '<div class="row"><button type="button" class="key light" data-act="esave">儲存</button><button type="button" class="key" data-act="ecancel">取消</button></div>';
-    if (!d.isNew) h += '<div class="row">' + (d.preset ? '<button type="button" class="key ghost" data-act="ereset">還原 Math P2 預設</button>' : '') + '<button type="button" class="key ghost red-text" data-act="edel">刪除呢個模式</button></div>';
+    if (!d.isNew) h += '<div class="row">' + (d.preset && (d.id === 'p1' || d.id === 'p2') ? '<button type="button" class="key ghost" data-act="ereset">還原 ' + esc(preset(d.id).name) + ' 預設</button>' : '') + '<button type="button" class="key ghost red-text" data-act="edel">刪除呢個模式</button></div>';
     app.innerHTML = h + '</div>';
     editTotal();
+  }
+  function carryOpt(d, v, title, small) {
+    return '<label><input type="radio" name="ecarry" value="' + v + '"' + (d.carry === v ? ' checked' : '') + '><b>' + title + '</b><small>' + small + '</small></label>';
   }
   function syncDraft() {
     var n = $('#eName');
@@ -545,6 +628,9 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     draft.name = n.value;
     $$('.segs .n').forEach(function (x) { draft.segs[+x.getAttribute('data-i')].name = x.value; });
     $$('.segs .t').forEach(function (x) { draft.segs[+x.getAttribute('data-i')].t = x.value; });
+    $$('.segs .g').forEach(function (x) { draft.segs[+x.getAttribute('data-i')].g = x.value; });
+    var r = $('input[name=ecarry]:checked');
+    if (r) draft.carry = r.value;
   }
   function editTotal() {
     syncDraft();
@@ -561,10 +647,18 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
       var s = parseT(g.t);
       if (!g.name.trim()) err = '第 ' + (i + 1) + ' 段要有名';
       else if (isNaN(s)) err = '第 ' + (i + 1) + ' 段嘅時間唔啱（例如 12、12.5 或 12:30）';
-      else segs.push({ name: g.name.trim(), sec: s });
+      else {
+        var tg = null, gt = String(g.g || '').trim();
+        if (gt) {
+          tg = parseT(gt);
+          if (isNaN(tg)) err = '第 ' + (i + 1) + ' 段嘅目標唔啱（例如 12、12.5 或 12:30，或者留空）';
+          else if (tg >= s && !(draft.carry === 'last' && i === draft.segs.length - 1)) err = '第 ' + (i + 1) + ' 段嘅目標要少過時間';
+        }
+        if (!err) segs.push({ name: g.name.trim(), sec: s, tgt: tg });
+      }
     });
     if (err) { $('#eErr').textContent = err; return; }
-    var m = { id: draft.id, name: name, segs: segs };
+    var m = { id: draft.id, name: name, carry: draft.carry, segs: segs };
     if (draft.preset) m.preset = true;
     var i = S.modes.map(function (x) { return x.id; }).indexOf(draft.id);
     if (i >= 0) S.modes[i] = m; else S.modes.push(m);
@@ -574,9 +668,10 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     go('setup');
     toast('已儲存「' + name + '」');
   }
+  function draftSeg(g) { return { name: g.name, t: secText(g.sec), g: g.tgt != null ? secText(g.tgt) : '' }; }
   function openEdit(m) {
-    draft = m ? { id: m.id, isNew: false, preset: !!m.preset, name: m.name, segs: m.segs.map(function (g) { return { name: g.name, t: secText(g.sec) }; }) }
-      : { id: 'm' + now().toString(36), isNew: true, preset: false, name: '', segs: [{ name: '', t: '' }] };
+    draft = m ? { id: m.id, isNew: false, preset: !!m.preset, name: m.name, carry: m.carry, segs: m.segs.map(draftSeg) }
+      : { id: 'm' + now().toString(36), isNew: true, preset: false, name: '', carry: 'next', segs: [{ name: '', t: '', g: '' }] };
     go('edit');
   }
 
@@ -584,11 +679,11 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     var s = sess, ready = s.state === 'ready';
     var h = '<div class="run" id="run" data-state="' + s.state + '">' +
       '<header class="bar"><a class="crumb" href="/">‹ 計數機</a><span class="mname">' + esc(s.name) + '</span><span class="segno" id="segno"></span><button type="button" class="wl" id="wl" data-act="wl"></button></header>' +
-      '<section class="face"><h2 class="sname" id="sname"></h2><div class="big" id="segRem"></div><p class="sub" id="segSub"></p>' +
+      '<section class="face"><h2 class="sname" id="sname"></h2><div class="big" id="segRem"></div><p class="sub" id="segSub"></p><p class="tgtline" id="segTgt" hidden></p>' +
       '<p class="tag" id="pausedTag"' + (s.state === 'pause' ? '' : ' hidden') + '>已暫停</p><p class="hint" id="hint" hidden></p></section>' +
       '<section class="info"><div class="cell"><span class="lab">成份卷仲剩</span><b id="totRem"></b></div><div class="cell"><span class="lab">下一段</span><b id="next"></b></div></section>' +
       '<div class="prog" aria-hidden="true"><div class="track" id="track">';
-    s.segs.forEach(function (g, i) { h += '<div class="pseg" style="flex-grow:' + g.ms + ';--c:' + col(i) + '"><span class="fill"></span></div>'; });
+    s.segs.forEach(function (g, i) { h += '<div class="pseg" style="flex-grow:' + g.ms + ';--c:' + col(i) + '"><span class="fill"></span>' + (g.tgt != null && g.tgt < g.ms ? '<i class="tm" style="left:' + (g.tgt / g.ms * 100).toFixed(2) + '%"></i>' : '') + '</div>'; });
     h += '<i class="cursor" id="cursor"></i></div><div class="plab">';
     s.segs.forEach(function (g) { h += '<span style="flex-grow:' + g.ms + '">' + esc(g.name) + '</span>'; });
     h += '</div></div><div class="ctl">' + (ready
@@ -605,19 +700,30 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     if (!s || view !== 'run' || !$('#run')) return;
     var n = s.segs.length, cur = Math.min(s.cur, n - 1), ready = s.state === 'ready';
     var segRem = ready ? s.segs[0].ms : deadline(s) - el(s);
-    var later = 0;
+    var later = 0, T = total(s), e = ready ? 0 : el(s);
     for (var k = cur + 1; k < n; k++) later += s.segs[k].ms;
-    var totRem = segRem + later, T = total(s), p = Math.min(T, Math.max(0, T - totRem));
+    var totRem = s.carry === 'none' ? segRem + later : T - e, p = Math.min(T, Math.max(0, T - totRem));
     setText('segno', '第 ' + (cur + 1) + '／' + n + ' 段');
     setText('sname', s.segs[cur].name).style.color = col(cur);
     var txt = fmt(segRem), big = setText('segRem', txt);
     big.classList.toggle('long', txt.length > 5);
     big.classList.toggle('warn', !ready && segRem <= 60000);
-    var bank = s.carry && !ready ? cum(s, cur) - s.segStart : 0;
-    var sub = $('#segSub'), subH = '呢段仲剩　預定 ' + fmt(s.segs[cur].ms) + (bank >= 1000 ? '　<span class="bank">前面慳咗 ' + fmtD(bank) + '</span>' : '');
+    var bank = s.carry !== 'none' && !ready ? cum(s, cur) - s.segStart : 0, bankH = '';
+    if (bank >= 1000) {
+      if (s.carry === 'last' && cur < n - 1) bankH = '　<span class="bank">已慳 ' + fmtD(bank) + '（留畀 ' + esc(s.segs[n - 1].name) + '）</span>';
+      else bankH = '　<span class="bank">前面慳咗 ' + fmtD(bank) + '</span>';
+    }
+    var sub = $('#segSub'), subH = '呢段仲剩　預定 ' + fmt(s.segs[cur].ms) + bankH;
     if (sub.innerHTML !== subH) sub.innerHTML = subH;
+    var tl = $('#segTgt'), tg = s.segs[cur].tgt;
+    if (tg == null) { if (!tl.hidden) tl.hidden = true; }
+    else {
+      var inSeg = ready ? 0 : e - s.segStart, over = inSeg >= tg;
+      if (tl.hidden) tl.hidden = false;
+      setText('segTgt', over ? '超咗目標 ' + fmtD(inSeg - tg) : '目標 ' + fmtD(tg) + '　仲有 ' + fmt(tg - inSeg)).classList.toggle('over', over);
+    }
     setText('totRem', fmt(totRem)).classList.toggle('warn', !ready && totRem <= 300000);
-    var nx = $('#next'), nxH = cur + 1 < n ? esc(s.segs[cur + 1].name) + '<span>' + fmt(s.segs[cur + 1].ms) + '</span>' : '冇，最後一段';
+    var nx = $('#next'), nxH = cur + 1 < n ? esc(s.segs[cur + 1].name) + '<span>' + fmt(s.segs[cur + 1].ms) + (s.carry === 'last' && cur + 1 === n - 1 ? '＋' : '') + '</span>' : '冇，最後一段';
     if (nx.innerHTML !== nxH) nx.innerHTML = nxH;
     var a = 0;
     $$('#track .pseg').forEach(function (x, i) {
@@ -640,16 +746,19 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   function renderSum() {
     var r = sess && S.hist.filter(function (h) { return h.id === sess.hid; })[0];
     if (!r) { sess = null; saveSess(); view = 'setup'; renderSetup(); return; }
-    var planT = rtot(r, 'plan'), actT = rtot(r, 'act'), anyTime = false;
+    var planT = rtot(r, 'tgt'), actT = rtot(r, 'act'), anyTime = false, hasT = r.segs.some(function (g) { return rt(g) !== g.plan; });
+    var head = hasT ? '目標' : '預定', lastI = r.segs.length - 1;
     var h = '<div class="page"><a class="crumb" href="/">‹ fx-50FH II 模擬器</a>' +
       '<h1>做完 ' + esc(r.name) + '</h1>' +
-      '<p class="lede">' + dstr(r.at) + ' 開始，用咗 ' + fmtD(actT) + '（預定 ' + fmtD(planT) + '）' +
+      '<p class="lede">' + dstr(r.at) + ' 開始，用咗 ' + fmtD(actT) + '（' + head + ' ' + fmtD(planT) + '）' +
       (r.pauses ? '，暫停咗 ' + r.pauses + ' 次共 ' + fmtD(r.pauseMs) + '（唔計入用時）' : '') + '。</p>' +
-      '<div class="tw"><table class="sumt"><thead><tr><th>段</th><th>預定</th><th>實際</th><th>快／慢</th></tr></thead><tbody>';
+      '<div class="tw"><table class="sumt"><thead><tr><th>段</th><th>' + head + '</th><th>實際</th><th>快／慢</th></tr></thead><tbody>';
     r.segs.forEach(function (g, i) {
-      var d = g.act - g.plan;
+      var d = g.act - rt(g), note = '';
       if (g.how === 'time') anyTime = true;
-      h += '<tr><th><i class="dot" style="--c:' + col(i) + '"></i>' + esc(g.name) + '</th><td><b>' + fmtD(g.plan) + '</b></td><td><b>' + fmtD(g.act) + (g.how === 'time' ? '<i class="to">⏰</i>' : '') + '</b></td><td class="' + diffClass(d) + '">' + diffWords(d) + '</td></tr>';
+      if (r.carry === 'last' && i === lastI) note = '<small>' + fmtD(g.plan) + '＋慳落嘅時間</small>';
+      else if (rt(g) !== g.plan) note = '<small>上限 ' + fmtD(g.plan) + '</small>';
+      h += '<tr><th><i class="dot" style="--c:' + col(i) + '"></i>' + esc(g.name) + note + '</th><td><b>' + fmtD(rt(g)) + '</b></td><td><b>' + fmtD(g.act) + (g.how === 'time' ? '<i class="to">⏰</i>' : '') + '</b></td><td class="' + diffClass(d) + '">' + diffWords(d) + '</td></tr>';
     });
     h += '</tbody><tfoot><tr><th>總共</th><td><b>' + fmtD(planT) + '</b></td><td><b>' + fmtD(actT) + '</b></td><td class="' + diffClass(actT - planT) + '">' + diffWords(actT - planT) + '</td></tr></tfoot></table></div>' +
       (anyTime ? '<p class="note">⏰ ＝ 時間到自動轉段，嗰段可能未做完。</p>' : '') +
@@ -701,6 +810,8 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     s.cur--;
     s.segStart -= r.act;
     s.last = now();
+    var ug = s.segs[s.cur];
+    s.tgtAt = ug.tgt != null && el(s) - s.segStart >= ug.tgt ? s.cur : s.cur - 1;
     undo = null;
     saveSess();
     acquireWL();
@@ -719,7 +830,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   }
   function freshFrom(s) {
     var m = S.modes.filter(function (x) { return x.id === s.mid; })[0];
-    return newSess(m || { id: s.mid, name: s.name, segs: s.segs.map(function (g) { return { name: g.name, sec: Math.round(g.ms / 1000) }; }) });
+    return newSess(m || { id: s.mid, name: s.name, carry: s.carry, segs: s.segs.map(function (g) { return { name: g.name, sec: Math.round(g.ms / 1000), tgt: g.tgt != null ? Math.round(g.tgt / 1000) : null }; }) });
   }
 
   document.addEventListener('click', function (e) {
@@ -759,15 +870,15 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
     }
     else if (a === 'up' || a === 'down') { syncDraft(); var j = a === 'up' ? i - 1 : i + 1, t = draft.segs[i]; draft.segs[i] = draft.segs[j]; draft.segs[j] = t; renderEdit(); }
     else if (a === 'del') { syncDraft(); draft.segs.splice(i, 1); renderEdit(); }
-    else if (a === 'addseg') { syncDraft(); draft.segs.push({ name: '', t: '' }); renderEdit(); var ns = $$('.segs .n'); ns[ns.length - 1].focus(); }
+    else if (a === 'addseg') { syncDraft(); draft.segs.push({ name: '', t: '', g: '' }); renderEdit(); var ns = $$('.segs .n'); ns[ns.length - 1].focus(); }
     else if (a === 'esave') saveEdit();
     else if (a === 'ecancel') { e.preventDefault(); draft = null; go('setup'); }
-    else if (a === 'ereset') { var p = preset(); draft.name = p.name; draft.segs = p.segs.map(function (g) { return { name: g.name, t: secText(g.sec) }; }); renderEdit(); }
+    else if (a === 'ereset') { var p = preset(draft.id); draft.name = p.name; draft.carry = p.carry; draft.segs = p.segs.map(draftSeg); renderEdit(); }
     else if (a === 'edel') {
       ask('刪除「' + draft.name + '」模式？（記錄會保留）', '刪除', true).then(function (ok) {
         if (!ok) return;
         S.modes = S.modes.filter(function (m) { return m.id !== draft.id; });
-        if (!S.modes.length) S.modes = [preset()];
+        if (!S.modes.length) S.modes = [preset('p1'), preset('p2')];
         if (!S.modes.some(function (m) { return m.id === S.sel; })) S.sel = S.modes[0].id;
         saveS(); draft = null; go('setup');
       });
@@ -780,7 +891,7 @@ tfoot th, tfoot td { border-bottom: 0; color: var(--soft); }
   document.addEventListener('change', function (e) {
     var t = e.target, k = t.getAttribute('data-set');
     if (k) { S.set[k] = t.checked; saveS(); if (k === 'sound' && t.checked) audioUnlock(); }
-    else if (t.name === 'carry') { S.set.carry = t.value === '1'; saveS(); }
+    else if (t.name === 'ecarry' && draft) draft.carry = t.value;
   });
   document.addEventListener('input', function (e) { if (view === 'edit' && e.target.classList.contains('inp')) { editTotal(); $('#eErr').textContent = ''; } });
   document.addEventListener('pointerdown', function () { audioUnlock(); if (wantWL() && !wl) acquireWL(); }, true);

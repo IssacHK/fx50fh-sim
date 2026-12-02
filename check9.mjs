@@ -12,7 +12,7 @@ const PINS = {
   'home/app.js': '4226d2af0998003c1bc54dedffec3d7f18ca822e',
   'home/engine.js': 'a279808d0ea0eb15323956fa83904dc078198fb9',
   'home/index.html': '4e15298075134d8193f93279823a4298963c4d41',
-  'timer/index.html': '0d870b472f14807e28f91157485c363ef3e933ab',
+  'timer/index.html': '4b3bf43b811ef7ccb9633f0f2a587ee070d8f5de',
   'locus/index.html': 'd7ba24f12c9556f0ea6ad0b3e320615971145418',
   'locus/app.js': '90a0c9b07c35b412fb842803b1579816f9d0b976',
   'elim/index.html': '82daf29edc08eeaba83cf9e6540586c77a59459f',
