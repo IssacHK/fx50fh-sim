@@ -16,30 +16,32 @@
   // curve P x² + Q y² + R x + S y + T = 0
   function run(a, b, c, P, Q, R, S, T) {
     var ev = [];
-    function inp(v, x) { ev.push({ t: 'in', v: v, x: x }); }
+    function inp(v, x) { ev.push({ t: 'in', v: v, x: x }); return x; }
     function out(x, lab) { ev.push({ t: 'out', x: x, lab: lab }); }
     function fail(msg) { ev.push({ t: 'err', msg: msg }); return { ev: ev, pts: null, err: msg }; }
-    var A = a, B = b, C = c, D, M, X, Y;
-    inp('A', a); inp('B', b); inp('C', c);
-    D = P; inp('D', P); M = D * B * B;
-    D = Q; inp('D', Q); M = M + D * A * A; X = 2 * D * A * C; Y = D * C * C;
-    D = R; inp('D', R); X = X + D * B * B;
-    D = S; inp('D', S); X = X - D * A * B; Y = Y - D * B * C;
-    D = T; inp('D', T); Y = Y + D * B * B;
+    var A, B, C, D, M, X, Y, Ans;
+    A = inp('A', a); B = inp('B', b); C = inp('C', c);
+    M = inp('M', P); M = M * (B * B);
+    D = inp('D', Q); M = M + D * (A * A);
+    X = inp('X', R); Y = inp('Y', S);
+    X = A * (B * Y - 2 * C * D) - X * (B * B);
+    Ans = C * (C * D - B * Y);
+    D = inp('D', T); Y = Ans + D * (B * B);
     var pts = [];
-    if (M === 0) {
-      if (X === 0 || B === 0) return fail('Math ERROR');
-      D = -Y / X;
-      pts.push([D, -(A * D + C) / B]);
-    } else {
+    if (M !== 0) {
       var disc = X * X - 4 * M * Y;
       if (disc < 0) return fail('Math ERROR');
-      // √(Δ÷4÷M²) = √Δ ÷ 2|M|, so the smaller x always comes out first, even when M < 0
-      D = -Math.sqrt(disc / 4 / (M * M)) - X / 2 / M;
+      // 2|M| under the root term, so the smaller x always comes out first, even when M < 0
+      D = X / (2 * M) - Math.sqrt(disc) / (2 * Math.abs(M));
       if (B === 0) { out(D, 'x₁'); return fail('Math ERROR'); }
       pts.push([D, -(A * D + C) / B]);
-      D = -X / M - D;
-      pts.push([D, -(A * D + C) / B]);
+      Ans = X / M - D;
+      pts.push([Ans, -(A * Ans + C) / B]);
+    } else {
+      if (X === 0) return fail('Math ERROR');
+      Ans = Y / X;
+      if (B === 0) { out(Ans, 'x'); return fail('Math ERROR'); }
+      pts.push([Ans, -(A * Ans + C) / B]);
     }
     pts.forEach(function (p, i) {
       var last = i === pts.length - 1, n = pts.length === 1 ? '' : String.fromCharCode(0x2081 + i);
@@ -71,7 +73,9 @@
   var TOK = {
     '?': ['?', ['Prog', '1']], '→': ['→', ['Prog', '2']], ':': [':', ['EXE']], '◢': ['◢', ['Prog', '4']],
     '⇒': ['⇒', ['Prog', '▶', '1']], '=': ['=', ['Prog', '▶', '2']],
-    'Goto': ['Goto ', ['Prog', '▶', '▶', '▶', '1']], 'Lbl': ['Lbl ', ['Prog', '▶', '▶', '▶', '2']],
+    'If': ['If ', ['Prog', '▶', '▶', '▶', '▶', '▶', '1']], 'Then': ['Then ', ['Prog', '▶', '▶', '▶', '▶', '▶', '2']],
+    'Else': ['Else ', ['Prog', '▶', '▶', '▶', '▶', '▶', '3']], 'IfEnd': ['IfEnd', ['Prog', '▶', '▶', '▶', '▶', '▶', '4']],
+    'Ans': ['Ans', ['Ans']], 'Abs(': ['Abs(', ['SHIFT', ')']], 'M+': [' M+', ['M+']],
     'A': ['A', ['ALPHA', '(−)']], 'B': ['B', ['ALPHA', '°′″']], 'C': ['C', ['ALPHA', 'hyp']], 'D': ['D', ['ALPHA', 'sin']],
     'X': ['X', ['ALPHA', ')']], 'Y': ['Y', ['ALPHA', ',']], 'M': ['M', ['ALPHA', 'M+']],
     '+': ['+', ['+']], '−': ['−', ['−']], '(−)': ['−', ['(−)']], '÷': ['÷', ['÷']],
@@ -83,13 +87,14 @@
   function sp(s) { return s.split(' '); }
   var STEPS = [
     { parts: [{ rep: ['A', 'B', 'C'] }], tip: '直線 ax + by + c = 0 嘅 a、b、c。' },
-    { parts: [sp('? → D : D B ² → M :')], tip: '由呢度開始，第二條式 5 個數全部都係入落 D。² 係 x² 掣。' },
-    { parts: [sp('? → D : M + D A ² → M : 2 D A C → X : D C ² → Y :')] },
-    { parts: [sp('? → D : X + D B ² → X : ? → D : X − D A B → X : Y − D B C → Y :')], tip: '中間嘅 − 全部係減號 ' + '−' + ' 掣。' },
-    { parts: [sp('? → D : Y + D B ² → Y : M = 0 ⇒ Goto 1 :')], tip: 'M = 0 即係代入之後冇咗 x² 項（第二條式都係直線，或者直線同漸近線／拋物線嘅軸平行），只有一個交點，跳去 Lbl 1。' },
-    { parts: [sp('(−) √( ( X ² − 4 M Y ) ÷ 4 ÷ M ² ) − X ÷ 2 ÷ M → D :')], tip: '開頭個負號用 (−) 掣，其餘兩個 − 係減號。√( 自帶一個開括號，入面再開多一個 (，所以要撳兩次 ) 先閂晒。' },
-    { parts: [sp('D ◢ (−) ( A D + C ) ÷ B ◢ (−) X ÷ M − D → D : Goto 2 :')], tip: '◢ 後面唔使撳 EXE 加「:」。兩個開頭負號都係 (−) 掣，X÷M 後面嗰個係減號。' },
-    { parts: [sp('Lbl 1 : (−) Y ÷ X → D : Lbl 2 : D ◢ (−) ( A D + C ) ÷ B')], tip: '最後一句後面乜都唔使加。入完撳 MODE 1 返出去。' }
+    { parts: [sp('? → M : M B ² → M :')], tip: '第二條式嘅 x² 係數入落 M。² 係 x² 掣。' },
+    { parts: [sp('? → D : D A ² M+ :')], tip: 'y² 係數入落 D。最後嗰下直接撳 M+ 掣（唔使撳 ALPHA，亦唔使 →），就會將 DA² 加入 M。' },
+    { parts: [sp('? → X : ? → Y :')], tip: '第二條式嘅 x、y 係數。' },
+    { parts: [sp('A ( B Y − 2 C D ) − X B ² → X :')], tip: '兩個 − 都係減號掣。' },
+    { parts: [sp('C ( C D − B Y : ? → D : Ans + D B ² → Y :')], tip: '第一句尾嘅括號唔使閂。下一個 D? 入常數項。Ans 係右下角嗰粒 Ans 掣。' },
+    { parts: [sp('If M : Then X ÷ 2 M − √( X ² − 4 M Y ) ÷ 2 Abs( M → D ◢')], tip: 'If、Then 喺 Prog 第 6 頁。冇寫 × 嘅乘數會先計過 ÷：÷ 2M 係除以 (2 × M)，÷ 2Abs(M 係除以 2 倍 |M|。Abs( 係 SHIFT )。◢ 後面唔使撳 EXE 加「:」。' },
+    { parts: [sp('(−) ( A D + C ) ÷ B ◢ X ÷ M − D :')], tip: '開頭個負號用 (−) 掣，X÷M 後面嗰個係減號。' },
+    { parts: [sp('Else Y ÷ X : IfEnd : Ans ◢ (−) ( A Ans + C ) ÷ B')], tip: 'Else 嗰句係 M = 0 嘅情況：只有一個交點。(−) 係負號掣。最後一句後面乜都唔使加，入完撳 MODE 1 返出去。' }
   ];
   function flat(S) {
     var t = [];
@@ -141,7 +146,7 @@
   }
 
   // ---------- steps list + focus mode ----------
-  var KEY = 'simul171.steps';
+  var KEY = 'simul133.steps';
   var done = STEPS.map(function () { return false; });
   try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(sv) && sv.length === STEPS.length) done = sv.map(Boolean); } catch (e) { }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { } }
@@ -209,10 +214,11 @@
   // ---------- LCD stepper ----------
   var CURVE = ['x² 係數', 'y² 係數', 'x 係數', 'y 係數', '常數'];
   function frames(res) {
-    var f = [{ top: 'Prog 1', bot: '', hint: '撳 EXE 開始行程式' }], k = 0;
+    var f = [{ top: 'Prog 1', bot: '', hint: '撳 EXE 開始行程式' }], n = 0;
     res.ev.forEach(function (e) {
       if (e.t === 'in') {
-        var what = e.v === 'D' ? '第二條式 ' + CURVE[k++] : '直線 ' + { A: 'a', B: 'b', C: 'c' }[e.v];
+        var k = n++; // the first three prompts are the line, the other five the second equation
+        var what = k < 3 ? '直線 ' + 'abc'.charAt(k) : '第二條式 ' + CURVE[k - 3];
         f.push({ top: e.v + '?', bot: fmt(e.x), hint: '輸入' + what + ' = ' + fmt(e.x) + '，撳 EXE' });
       } else if (e.t === 'out') f.push({ top: '', bot: fmt(e.x), disp: true, hint: e.lab + ' = ' + fmt(e.x) + '，撳 EXE 繼續' });
       else if (e.t === 'end') f.push({ top: '', bot: fmt(e.x), hint: e.lab + ' = ' + fmt(e.x) + '（程式完）' });

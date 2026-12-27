@@ -177,18 +177,24 @@ class P {
         const op = this.next().v;
         const r = this.parseNC();
         l = { n: 'bin', op, l, r };
-      } else if (startsAtom(t)) {
-        const r = this.parseNC();
-        l = { n: 'bin', op: '*', l, r };
       } else break;
     }
     return l;
   }
-  parseNC() {
+  // omitted multiplication (2A, 3Abs(M, A(B+C)) binds tighter than ÷, ×, nPr and nCr, as on the calculator: 1÷2A = 1÷(2A)
+  parseImp() {
     let l = this.parseUnary();
+    while (startsAtom(this.peek())) {
+      const r = this.parseUnary();
+      l = { n: 'bin', op: '*', l, r };
+    }
+    return l;
+  }
+  parseNC() {
+    let l = this.parseImp();
     while (this.peek() && (this.peek().k === 'npr' || this.peek().k === 'ncr')) {
       const k = this.next().k;
-      const r = this.parseUnary();
+      const r = this.parseImp();
       l = { n: k, l, r };
     }
     return l;

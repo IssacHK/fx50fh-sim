@@ -9,15 +9,15 @@ const dir = process.argv[2] || 'dist';
 const sha = (f) => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
 const TIMER = sha('timer/index.html');
 const PINS = {
-  'home/app.js': '4226d2af0998003c1bc54dedffec3d7f18ca822e',
-  'home/engine.js': 'a279808d0ea0eb15323956fa83904dc078198fb9',
+  'home/app.js': '1edd3446ef7a4cbbc2ece0e71606987022dda479',
+  'home/engine.js': '1e0a91f35851ceb11c1a0bad963b0c9a100dcc4e',
   'home/index.html': '4e15298075134d8193f93279823a4298963c4d41',
   'timer/index.html': '7da38b5565f46c7e0e42d369a5f6f383c475bbe2',
   'locus/index.html': 'd7ba24f12c9556f0ea6ad0b3e320615971145418',
   'locus/app.js': '90a0c9b07c35b412fb842803b1579816f9d0b976',
   'elim/index.html': '82daf29edc08eeaba83cf9e6540586c77a59459f',
-  'poly/index.html': '87e79e9bae4e0a406d8e5b6b26fcd2f9a2ae8a5b',
-  'simul/index.html': '47f1b7cfbea3994fe7b15ea8ed1f9c06c19b20f3',
+  'poly/index.html': '6d748e345fe9ae0ece74a65d153f1f3549e1186b',
+  'simul/index.html': 'ab1196cda8dca04cc50d24cd3efedf76c82910fa',
   'tri/index.html': '4890f4245e331ab1f0872d874e85713880330a32',
   'tangent/index.html': '6003e9074c16ce2bdb1e4244e6acd482041a9fec',
   'circle3/index.html': '04cd3efc7c674c2c04c13ddffd608a6e4eab1e97',
@@ -29,7 +29,7 @@ const PINS = {
   'elim/app.js': '69fdd4326c3c4de4004109a6a58e69f6c53e0bb1',
   'tri/app.js': 'e0ccabbc2ee0416b0ec2b91baa83cde980c80425',
   'deriv/app.js': 'bb88a20e24709681a8992505185f13204c2d7eea',
-  'poly/app.js': '97d4414710392d20c9beb8161741a98305f4b603',
+  'poly/app.js': '32d365795cdb2cc936317fc903de66c7d96ecfd1',
   'area/app.js': 'c0c6c7d31504842ae7b79819920a992e5355324c',
 };
 for (const [f, want] of Object.entries(PINS)) if (sha(f) !== want) throw new Error(f + ' sha1 differs from the tested file');

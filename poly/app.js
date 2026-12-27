@@ -84,8 +84,8 @@
       ans = C + 2 * Math.sqrt(M) * Math.cos(Math.acos(arg) / 3);
     }
     if (X === 0) ans = 0;
-    Y = out(-ans / 3 / B, quad ? '根 x = 0（唔使理）' : '第 1 個根');
-    C = out(-(C + B * Y) / 2 / B, quad ? '頂點 h' : 'h（唔使理）');
+    Y = out(-ans / (3 * B), quad ? '根 x = 0（唔使理）' : '第 1 個根');
+    C = out(-(C + B * Y) / (2 * B), quad ? '頂點 h' : 'h（唔使理）');
     D = out(D - B * C * (2 * Y + C), quad ? '頂點 k' : 'k（唔使理）');
     var t = -D / B, r1, r2;
     if (t < 0) { // COMP: √ of a negative number is Math ERROR, i.e. no more real roots
@@ -150,8 +150,8 @@
     { parts: [sp('C ³ − 4 . 5 B ( C D − 3 B X → A : A ² − M ³ → Y :')], tip: '³ 係 x³ 掣。4.5B 同「(」之間唔使 ×，括號尾唔使閂。' },
     { parts: [sp('Y ≥ 0 ⇒ C + ³√( A + √( Y ) ) + ³√( A − √( Y → M :')], tip: '≥ 喺 Prog 第 3 頁。³√( 係 SHIFT x³。' },
     { parts: [sp('0 > Y ⇒ C + 2 √( M ) cos( cos⁻¹( A ÷ √( M ³ ) ) ÷ 3 → M :')], tip: 'cos⁻¹ 係 SHIFT cos。cos⁻¹( 後面要閂兩次括號，÷ 3 係喺 cos( 入面。' },
-    { parts: [sp('X ≠ 0 ⇒ M : (−) Ans ÷ 3 ÷ B → Y ◢')], tip: '≠ 喺 Prog 第 2 頁。第二句開頭個負號用 (−) 掣，唔係減號。' },
-    { parts: [sp('(−) ( C + B Y ) ÷ 2 ÷ B → C ◢ D − B C ( 2 Y + C → D ◢')], tip: '第一句開頭係 (−) 掣。呢兩句出頂點 h 同 k。' },
+    { parts: [sp('X ≠ 0 ⇒ M : (−) Ans ÷ 3 B → Y ◢')], tip: '≠ 喺 Prog 第 2 頁。第二句開頭個負號用 (−) 掣，唔係減號。3B 會先計，即係 ÷ (3 × B)。' },
+    { parts: [sp('(−) ( C + B Y ) ÷ 2 B → C ◢ D − B C ( 2 Y + C → D ◢')], tip: '第一句開頭係 (−) 掣，2B 會先計。呢兩句出頂點 h 同 k。' },
     { parts: [sp('C + √( (−) D ÷ B ◢ 2 C − Ans : Lbl 9')], tip: '√( 後面個負號用 (−) 掣。Lbl 9 後面唔使「:」。入完撳 MODE 1 返出去。' }
   ];
   function flat(S) {
@@ -206,7 +206,7 @@
   STEPS.forEach(function (S) { S.parts = S.parts.map(function (p) { return p.rep && p.rep.length === 1 ? ['?', '→', p.rep[0], ':'] : p; }); });
 
   // ---------- steps list + focus mode ----------
-  var KEY = 'poly289.steps';
+  var KEY = 'poly287.steps';
   var done = STEPS.map(function () { return false; });
   try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(sv) && sv.length === STEPS.length) done = sv.map(Boolean); } catch (e) { }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { } }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2f35">
 <title>聯立方程（直線＋曲線）｜fx-50FH II 模擬器</title>
-<meta name="description" content="fx-50FH II 程式：直線同圓、拋物線、橢圓或者另一條直線嘅聯立方程，直接出交點。171 步 COMP 程式，逐組入程式、中英對照例題、自己試。">
+<meta name="description" content="fx-50FH II 程式：直線同圓、拋物線、橢圓或者另一條直線嘅聯立方程，直接出交點。133 步 COMP 程式，逐組入程式、中英對照例題、自己試。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@
     <div class="hero-text">
       <a class="back" href="/">fx-50FH II 模擬器</a>
       <h1>聯立方程（直線＋曲線）</h1>
-      <p class="hero-sub">fx-50FH II COMP 程式，<span data-total>171</span> 步</p>
+      <p class="hero-sub">fx-50FH II COMP 程式，<span data-total>133</span> 步</p>
       <p class="lede">一條直線 $ax + by + c = 0$，配一條 $a_2x^2 + b_2y^2 + c_2x + dy + e = 0$：圓、拋物線、橢圓，或者另一條直線都得。入 8 個數，直接出交點。</p>
       <p class="hero-actions">
         <a class="btn btn-ink" href="#enter">開始入程式</a>
@@ -83,7 +83,7 @@
   <section id="prep">
     <h2>入之前</h2>
     <ol class="steps">
-      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位。剩餘位數要有 <span data-total>171</span> 或以上。</p></li>
+      <li><p><b>開新程式。</b>撳 <kbd class="kc kc-mode">MODE</kbd>，揀 PRGM（FH II 通常係 <kbd class="kc">6</kbd>），再揀 <kbd class="kc">1</kbd> EDIT，揀一個空位。剩餘位數要有 <span data-total>133</span> 或以上。</p></li>
       <li><p><b>揀 COMP。</b>問你用咩模式就撳 <kbd class="kc">1</kbd>（COMP）。</p></li>
     </ol>
     <h3>字母喺邊</h3>
@@ -98,10 +98,13 @@
         <tr><td>→</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">2</kbd></td><td>將數存入字母</td></tr>
         <tr><td>:</td><td><kbd class="kc kc-exe">EXE</kbd></td><td>分隔每一句</td></tr>
         <tr><td>◢</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">4</kbd></td><td>停低顯示答案（Disp）</td></tr>
-        <tr><td>⇒</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>條件成立先做後面嗰一句</td></tr>
-        <tr><td>=</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>比較係咪相等</td></tr>
-        <tr><td>Goto</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>跳去某個 Lbl</td></tr>
-        <tr><td>Lbl</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>標記一個位置</td></tr>
+        <tr><td>If</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">1</kbd></td><td>睇條件（呢度係 M 唔係 0）</td></tr>
+        <tr><td>Then</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">2</kbd></td><td>條件成立就做</td></tr>
+        <tr><td>Else</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">3</kbd></td><td>唔成立就做</td></tr>
+        <tr><td>IfEnd</td><td><kbd class="kc kc-prog">Prog</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">▶</kbd><kbd class="kc">4</kbd></td><td>If 部分完</td></tr>
+        <tr><td>M+</td><td><kbd class="kc">M+</kbd></td><td>將前面計出嘅數加入 M</td></tr>
+        <tr><td>Ans</td><td><kbd class="kc">Ans</kbd></td><td>上一個計出嘅數</td></tr>
+        <tr><td>Abs(</td><td><kbd class="kc kc-shift">SHIFT</kbd><kbd class="kc">)</kbd></td><td>絕對值</td></tr>
         <tr><td>²</td><td><kbd class="kc">x²</kbd></td><td>跟喺字母後面</td></tr>
         <tr><td>√(</td><td><kbd class="kc">√</kbd></td><td>自帶開括號</td></tr>
         <tr><td>−（負號）</td><td><kbd class="kc">(−)</kbd></td><td>一句嘅開頭個 −</td></tr>
@@ -112,10 +115,10 @@
 
   <section id="enter">
     <h2>入程式</h2>
-    <p>程式分成 8 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
+    <p>程式分成 9 組。每組鍵上面嗰個細字，係撳完之後畫面會多咗嘅符號。入完一組，撳嗰格任何位置就剔低，進度會記住。</p>
     <div class="progress" aria-live="polite">
       <div class="progress-bar"><span id="progBar"></span></div>
-      <p id="progText">0 / 8 組</p>
+      <p id="progText">0 / 9 組</p>
     </div>
     <div class="row-actions">
       <button class="btn btn-ink" id="openFocus" type="button">一組一組入（建議用手機開住）</button>
@@ -137,7 +140,7 @@
           <thead><tr><th>畫面</th><th>做咩</th></tr></thead>
           <tbody>
             <tr><td>A? B? C?</td><td>直線 $ax + by + c = 0$ 嘅 $a,\ b,\ c$</td></tr>
-            <tr><td>D? ×5</td><td>第二條式 $x^2,\ y^2,\ x,\ y$、常數（五個都係問 D?）</td></tr>
+            <tr><td>M? D? X? Y? D?</td><td>第二條式 $x^2,\ y^2,\ x,\ y$、常數</td></tr>
             <tr class="out"><td>Disp ×3</td><td>$x_1,\ y_1,\ x_2$</td></tr>
             <tr class="out"><td>完</td><td>$y_2$</td></tr>
           </tbody>
@@ -155,7 +158,7 @@
             <tr><td>其他 $a_2x^2 + b_2y^2 + c_2x + dy + e = 0$</td><td>$a_2,\ b_2,\ c_2,\ d,\ e$</td></tr>
           </tbody>
         </table></div>
-        <p class="note">冇嗰項要真係撳 <kbd class="kc">0</kbd> 再撳 <kbd class="kc kc-exe">EXE</kbd>。D? 會顯示住上一個入咗嘅數，唔好淨係撳 EXE，可能會用返嗰個舊數。圓如果係 $(x - h)^2 + (y - k)^2 = r^2$，要先展開。</p>
+        <p class="note">冇嗰項要真係撳 <kbd class="kc">0</kbd> 再撳 <kbd class="kc kc-exe">EXE</kbd>。問嘅時候畫面會顯示住嗰個字母入面原本嘅數，唔好淨係撳 EXE，否則會用咗嗰個數。圓如果係 $(x - h)^2 + (y - k)^2 = r^2$，要先展開。</p>
       </div>
     </div>
   </section>
@@ -228,7 +231,7 @@
 <div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
   <div class="focus-inner">
     <div class="focus-head">
-      <div><p id="focusTitle">第 1 / 8 組</p><small id="focusSub"></small></div>
+      <div><p id="focusTitle">第 1 / 9 組</p><small id="focusSub"></small></div>
       <button class="btn btn-ghost" type="button" id="closeFocus">收埋</button>
     </div>
     <div class="progress-bar small"><span id="focusBar"></span></div>
